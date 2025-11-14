@@ -48,9 +48,24 @@
         overflow: auto;
       }
       .component-item {
-        font-size: 12px;
-        padding: 4px 0;
-        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .component-item select {
+        width: 120px;
+        margin-right: 8px;
+        margin-bottom: 0;
+      }
+      .component-item input {
+        flex-grow: 1;
+        margin-right: 8px;
+        margin-bottom: 0;
+      }
+      .component-item .delete-btn {
+        width: auto;
+        padding: 4px 8px;
+        background-color: #f44336;
       }
       .switch-container {
         display: flex;
@@ -133,11 +148,16 @@
       id="componentTextarea"
       style="height: 150px; width: 100%; box-sizing: border-box"
     ></textarea>
-    <div id="componentList" style="display: none"></div>
+    <div id="itemList" style="display: none">
+      <div id="itemContainer"></div>
+      <button id="addItem">Add Item</button>
+    </div>
 
     <div class="log" id="log"></div>
 
     <script>
+      let componentOptions = [];
+
       function log(msg) {
         var el = document.getElementById("log");
         el.innerHTML += msg + "<br/>";
@@ -147,7 +167,6 @@
       document.getElementById("load").onclick = function () {
         var token = document.getElementById("token").value.trim();
         var key = document.getElementById("teamKey").value.trim();
-        //   console.log(token, key);
         log("➡️ Sending message to code.js ...");
         parent.postMessage(
           {pluginMessage: {type: "loadComponents", token: token, teamKey: key}},
@@ -155,7 +174,6 @@
         );
       };
 
-      // 接收主线程消息
       onmessage = function (event) {
         var msg = event.data.pluginMessage;
         if (!msg) return;
@@ -163,47 +181,104 @@
         if (msg.type === "log") log("🟢 " + msg.message);
 
         if (msg.type === "componentsLoaded") {
-          var components = msg.components;
-          var componentText = components
-            .map(function (c) {
-              return c.name + " (" + c.key + ")";
-            })
+          const components = msg.components;
+          componentOptions = components.map((c) => ({
+            name: c.name,
+            key: c.key,
+          }));
+          const componentText = components
+            .map((c) => `${c.name} (${c.key})`)
             .join("\n");
-
-          var textarea = document.getElementById("componentTextarea");
-          textarea.value = componentText;
-
-          renderComponentList(components);
+          document.getElementById("componentTextarea").value = componentText;
         }
       };
 
       document.getElementById("viewSwitch").onchange = function () {
-        var isChecked = this.checked;
-        var textarea = document.getElementById("componentTextarea");
-        var list = document.getElementById("componentList");
+        const isChecked = this.checked;
+        const textarea = document.getElementById("componentTextarea");
+        const itemList = document.getElementById("itemList");
 
         if (isChecked) {
           textarea.style.display = "none";
-          list.style.display = "block";
+          itemList.style.display = "block";
+          parseTextareaAndRenderItems();
         } else {
           textarea.style.display = "block";
-          list.style.display = "none";
+          itemList.style.display = "none";
+          updateTextareaFromItems();
         }
       };
 
-      function renderComponentList(components) {
-        var list = document.getElementById("componentList");
-        list.innerHTML = "";
-        if (!components.length) {
-          list.innerHTML = "<p>No components found</p>";
-        } else {
-          components.forEach(function (c) {
-            var div = document.createElement("div");
-            div.className = "component-item";
-            div.textContent = c.name + " (" + c.key + ")";
-            list.appendChild(div);
-          });
-        }
+      document.getElementById("addItem").onclick = function () {
+        createItem();
+      };
+
+      document
+        .getElementById("itemContainer")
+        .addEventListener("click", function (e) {
+          if (e.target && e.target.classList.contains("delete-btn")) {
+            e.target.parentElement.remove();
+          }
+        });
+
+      function parseTextareaAndRenderItems() {
+        const text = document.getElementById("componentTextarea").value;
+        const lines = text.split("\n").filter((line) => line.trim() !== "");
+        const itemContainer = document.getElementById("itemContainer");
+        itemContainer.innerHTML = "";
+        lines.forEach((line) => {
+          const match = line.match(/(.*) \((.*)\)/);
+          if (match) {
+            createItem(match[1], match[2]);
+          } else {
+            createItem(line, "");
+          }
+        });
+      }
+
+      function updateTextareaFromItems() {
+        const items = document.querySelectorAll(".component-item");
+        let text = "";
+        items.forEach((item) => {
+          const select = item.querySelector("select");
+          const input = item.querySelector("input");
+          const selectedOption = componentOptions.find(
+            (opt) => opt.name === select.value
+          );
+          const key = selectedOption ? selectedOption.key : "";
+          text += `${select.value} (${input.value || key})\n`;
+        });
+        document.getElementById("componentTextarea").value = text;
+      }
+
+      function createItem(name = "", value = "") {
+        const itemContainer = document.getElementById("itemContainer");
+        const itemDiv = document.createElement("div");
+        itemDiv.className = "component-item";
+
+        const select = document.createElement("select");
+        componentOptions.forEach((opt) => {
+          const option = document.createElement("option");
+          option.value = opt.name;
+          option.textContent = opt.name;
+          if (opt.name === name) {
+            option.selected = true;
+          }
+          select.appendChild(option);
+        });
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = value;
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+
+        itemDiv.appendChild(select);
+        itemDiv.appendChild(input);
+        itemDiv.appendChild(deleteBtn);
+        itemContainer.appendChild(itemDiv);
       }
 
       log("UI ready.");
