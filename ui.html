@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Smart Table Generator</title>
+    <style>
+      body {
+        font-family: Inter, sans-serif;
+        margin: 0;
+        padding: 16px;
+        background: #f8f9fa;
+      }
+      h2 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+      label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      input, select, button {
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+      button {
+        background-color: #007aff;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #005fce;
+      }
+      .log {
+        font-size: 11px;
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 6px;
+        height: 80px;
+        overflow: auto;
+      }
+      .component-item {
+        font-size: 12px;
+        padding: 4px 0;
+        border-bottom: 1px solid #eee;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Smart Table Generator</h2>
+
+    <label>Access Token</label>
+    <input id="token" type="text" placeholder="Paste your personal access token" />
+
+    <label>Component Library Key</label>
+    <input id="teamKey" type="text" placeholder="Enter a Figma file key" />
+
+    <button id="load">Load 'table-cell' Components</button>
+    <textarea id="componentList" placeholder="Paste component names here, one per line" rows="4">
+        
+    </textarea>
+    <!-- <div id="componentList"></div> -->
+    <div class="log" id="log"></div>
+
+    <script>function log(msg) {
+  var el = document.getElementById("log");
+  el.innerHTML += msg + "<br/>";
+  el.scrollTop = el.scrollHeight;
+}
+
+document.getElementById("load").onclick = function () {
+  var token = document.getElementById("token").value.trim();
+  var key = document.getElementById("teamKey").value.trim();
+//   console.log(token, key);
+  log("➡️ Sending message to code.js ...");
+  parent.postMessage(
+    { pluginMessage: { type: "loadComponents", token: token, teamKey: key } },
+    "*"
+  );
+};
+
+// 接收主线程消息
+onmessage = function (event) {
+  var msg = event.data.pluginMessage;
+  if (!msg) return;
+
+  if (msg.type === "log") log("🟢 " + msg.message);
+
+  if (msg.type === "componentsLoaded") {
+    var list = document.getElementById("componentList");
+    list.innerHTML = "";
+    if (!msg.components.length) {
+      list.innerHTML = "<p>No components found</p>";
+    } else {
+      msg.components.forEach(function (c) {
+        var div = document.createElement("div");
+        div.className = "component-item";
+        div.textContent = c.name + " (" + c.key + ")";
+        list.appendChild(div);
+      });
+    }
+  }
+};
+
+log("UI ready.");
+</script>
+  </body>
+</html>

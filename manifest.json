@@ -1,0 +1,12 @@
+{
+  "name": "Smart Table Generator2",
+  "id": "com.yourcompany.smart-table-generator",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": ["*","https://api.figma.com"],
+    "reasoning": "This plugin needs to request AI-generated mock data and fetch metadata from user-specified APIs.Fetch components from Figma API library."
+  }
+}
