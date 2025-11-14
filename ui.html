@@ -20,7 +20,9 @@
         font-size: 13px;
         font-weight: 500;
       }
-      input, select, button {
+      input,
+      select,
+      button {
         width: 100%;
         padding: 8px;
         margin-bottom: 12px;
@@ -50,65 +52,161 @@
         padding: 4px 0;
         border-bottom: 1px solid #eee;
       }
+      .switch-container {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .switch-label {
+        margin-left: 8px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 34px;
+        height: 20px;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+      }
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 12px;
+        width: 12px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+      }
+      input:checked + .slider {
+        background-color: #007aff;
+      }
+      input:checked + .slider:before {
+        transform: translateX(14px);
+      }
+      .slider.round {
+        border-radius: 20px;
+      }
+      .slider.round:before {
+        border-radius: 50%;
+      }
     </style>
   </head>
   <body>
     <h2>Smart Table Generator</h2>
 
     <label>Access Token</label>
-    <input id="token" type="text" placeholder="Paste your personal access token" />
+    <input
+      id="token"
+      type="text"
+      placeholder="Paste your personal access token"
+    />
 
     <label>Component Library Key</label>
     <input id="teamKey" type="text" placeholder="Enter a Figma file key" />
 
     <button id="load">Load 'table-cell' Components</button>
-    <textarea id="componentList" placeholder="Paste component names here, one per line" rows="4">
-        
-    </textarea>
-    <!-- <div id="componentList"></div> -->
+
+    <div class="switch-container">
+      <label class="switch">
+        <input type="checkbox" id="viewSwitch" />
+        <span class="slider round"></span>
+      </label>
+      <label for="viewSwitch" class="switch-label">Toggle Item View</label>
+    </div>
+    <textarea
+      id="componentTextarea"
+      style="height: 150px; width: 100%; box-sizing: border-box"
+    ></textarea>
+    <div id="componentList" style="display: none"></div>
+
     <div class="log" id="log"></div>
 
-    <script>function log(msg) {
-  var el = document.getElementById("log");
-  el.innerHTML += msg + "<br/>";
-  el.scrollTop = el.scrollHeight;
-}
+    <script>
+      function log(msg) {
+        var el = document.getElementById("log");
+        el.innerHTML += msg + "<br/>";
+        el.scrollTop = el.scrollHeight;
+      }
 
-document.getElementById("load").onclick = function () {
-  var token = document.getElementById("token").value.trim();
-  var key = document.getElementById("teamKey").value.trim();
-//   console.log(token, key);
-  log("➡️ Sending message to code.js ...");
-  parent.postMessage(
-    { pluginMessage: { type: "loadComponents", token: token, teamKey: key } },
-    "*"
-  );
-};
+      document.getElementById("load").onclick = function () {
+        var token = document.getElementById("token").value.trim();
+        var key = document.getElementById("teamKey").value.trim();
+        //   console.log(token, key);
+        log("➡️ Sending message to code.js ...");
+        parent.postMessage(
+          {pluginMessage: {type: "loadComponents", token: token, teamKey: key}},
+          "*"
+        );
+      };
 
-// 接收主线程消息
-onmessage = function (event) {
-  var msg = event.data.pluginMessage;
-  if (!msg) return;
+      // 接收主线程消息
+      onmessage = function (event) {
+        var msg = event.data.pluginMessage;
+        if (!msg) return;
 
-  if (msg.type === "log") log("🟢 " + msg.message);
+        if (msg.type === "log") log("🟢 " + msg.message);
 
-  if (msg.type === "componentsLoaded") {
-    var list = document.getElementById("componentList");
-    list.innerHTML = "";
-    if (!msg.components.length) {
-      list.innerHTML = "<p>No components found</p>";
-    } else {
-      msg.components.forEach(function (c) {
-        var div = document.createElement("div");
-        div.className = "component-item";
-        div.textContent = c.name + " (" + c.key + ")";
-        list.appendChild(div);
-      });
-    }
-  }
-};
+        if (msg.type === "componentsLoaded") {
+          var components = msg.components;
+          var componentText = components
+            .map(function (c) {
+              return c.name + " (" + c.key + ")";
+            })
+            .join("\n");
 
-log("UI ready.");
-</script>
+          var textarea = document.getElementById("componentTextarea");
+          textarea.value = componentText;
+
+          renderComponentList(components);
+        }
+      };
+
+      document.getElementById("viewSwitch").onchange = function () {
+        var isChecked = this.checked;
+        var textarea = document.getElementById("componentTextarea");
+        var list = document.getElementById("componentList");
+
+        if (isChecked) {
+          textarea.style.display = "none";
+          list.style.display = "block";
+        } else {
+          textarea.style.display = "block";
+          list.style.display = "none";
+        }
+      };
+
+      function renderComponentList(components) {
+        var list = document.getElementById("componentList");
+        list.innerHTML = "";
+        if (!components.length) {
+          list.innerHTML = "<p>No components found</p>";
+        } else {
+          components.forEach(function (c) {
+            var div = document.createElement("div");
+            div.className = "component-item";
+            div.textContent = c.name + " (" + c.key + ")";
+            list.appendChild(div);
+          });
+        }
+      }
+
+      log("UI ready.");
+    </script>
   </body>
 </html>
