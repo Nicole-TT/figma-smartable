@@ -52,20 +52,28 @@
         align-items: center;
         margin-bottom: 8px;
       }
+      .list-toolbar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
       .component-item select {
         width: 120px;
         margin-right: 8px;
         margin-bottom: 0;
+        order: 1;
       }
       .component-item input {
         flex-grow: 1;
         margin-right: 8px;
         margin-bottom: 0;
+        order: 0;
       }
       .component-item .delete-btn {
         width: auto;
         padding: 4px 8px;
         background-color: #f44336;
+        order: 2;
       }
       .switch-container {
         display: flex;
@@ -139,6 +147,50 @@
 
     <div class="switch-container">
       <label class="switch">
+        <input type="checkbox" id="autoLoadSwitch" />
+        <span class="slider round"></span>
+      </label>
+      <label for="autoLoadSwitch" class="switch-label">启动时自动加载</label>
+    </div>
+
+    <div id="settings">
+      <details id="delimiterSettings">
+        <summary>高级分隔符设置</summary>
+        <div style="margin-top: 8px">
+          <label>解析分隔符</label>
+          <select id="parseDelimiterSelect">
+            <option value="comma">逗号/换行</option>
+            <option value="dunhao">顿号/换行</option>
+            <option value="semicolon">分号/换行</option>
+            <option value="pipe">管道/换行</option>
+            <option value="custom">自定义</option>
+          </select>
+          <input
+            id="customParseDelimiter"
+            type="text"
+            placeholder="输入自定义分隔符"
+            style="display: none"
+          />
+        </div>
+        <div style="margin-top: 8px">
+          <label>写回分隔符</label>
+          <select id="writeDelimiterSelect">
+            <option value="newline">换行</option>
+            <option value="comma">逗号</option>
+            <option value="custom">自定义</option>
+          </select>
+          <input
+            id="customWriteDelimiter"
+            type="text"
+            placeholder="输入自定义写回分隔符"
+            style="display: none"
+          />
+        </div>
+      </details>
+    </div>
+
+    <div class="switch-container">
+      <label class="switch">
         <input type="checkbox" id="viewSwitch" />
         <span class="slider round"></span>
       </label>
@@ -148,7 +200,15 @@
       id="componentTextarea"
       style="height: 150px; width: 100%; box-sizing: border-box"
     ></textarea>
+    <div style="margin-top: 8px">
+      <button id="insertHeaders">插入表头</button>
+    </div>
     <div id="itemList" style="display: none">
+      <div class="list-toolbar">
+        <button id="pasteBatch">Paste Batch</button>
+        <button id="deleteSelected">Delete Selected</button>
+        <button id="clearAll">Clear All</button>
+      </div>
       <div id="itemContainer"></div>
       <button id="addItem">Add Item</button>
     </div>
@@ -157,6 +217,60 @@
 
     <script>
       let componentOptions = [];
+      let originalTextareaContent = "";
+      const STORAGE_TOKEN_KEY = "tablePluginToken";
+      const STORAGE_TEAMKEY_KEY = "tablePluginTeamKey";
+      const STORAGE_AUTOLOAD_KEY = "tablePluginAutoLoadEnabled";
+      const STORAGE_SETTINGS_KEY = "tablePluginSettings";
+      const STORAGE_LIST_ITEMS_KEY = "tablePluginListItems";
+
+      // 安全存储封装：优先使用 localStorage；不可用时通过主线程的 clientStorage
+      const storageRequests = {};
+      function isLocalStorageAvailable() {
+        try {
+          const k = "__ls_test__";
+          localStorage.setItem(k, "1");
+          localStorage.removeItem(k);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      function storageGet(keys) {
+        return new Promise((resolve) => {
+          const requestId = String(Date.now()) + Math.random();
+          storageRequests[requestId] = resolve;
+          parent.postMessage(
+            { pluginMessage: { type: "storageGet", keys, requestId } },
+            "*"
+          );
+        });
+      }
+      function storageSet(items) {
+        parent.postMessage(
+          { pluginMessage: { type: "storageSet", items } },
+          "*"
+        );
+      }
+      async function safeGet(key, defaultValue = "") {
+        if (isLocalStorageAvailable()) {
+          const v = localStorage.getItem(key);
+          return v === null ? defaultValue : v;
+        }
+        const values = await storageGet([key]);
+        return values && Object.prototype.hasOwnProperty.call(values, key)
+          ? values[key]
+          : defaultValue;
+      }
+      function safeSet(key, value) {
+        if (isLocalStorageAvailable()) {
+          try {
+            localStorage.setItem(key, value);
+          } catch (e) {}
+          return;
+        }
+        storageSet([{ key, value }]);
+      }
 
       function log(msg) {
         var el = document.getElementById("log");
@@ -164,15 +278,168 @@
         el.scrollTop = el.scrollHeight;
       }
 
-      document.getElementById("load").onclick = function () {
-        var token = document.getElementById("token").value.trim();
-        var key = document.getElementById("teamKey").value.trim();
+      const tokenInput = document.getElementById("token");
+      const teamKeyInput = document.getElementById("teamKey");
+      const autoLoadSwitch = document.getElementById("autoLoadSwitch");
+      const parseDelimiterSelect = document.getElementById(
+        "parseDelimiterSelect"
+      );
+      const customParseDelimiter = document.getElementById(
+        "customParseDelimiter"
+      );
+      const writeDelimiterSelect = document.getElementById(
+        "writeDelimiterSelect"
+      );
+      const customWriteDelimiter = document.getElementById(
+        "customWriteDelimiter"
+      );
+      // 已移除“保留空项”选项
+      const itemContainer = document.getElementById("itemContainer");
+
+      function updateSettingsVisibility() {
+        customParseDelimiter.style.display =
+          parseDelimiterSelect.value === "custom" ? "inline-block" : "none";
+        customWriteDelimiter.style.display =
+          writeDelimiterSelect.value === "custom" ? "inline-block" : "none";
+      }
+
+      function saveSettings() {
+        const settings = {
+          parseDelimiter: parseDelimiterSelect.value,
+          customParse: customParseDelimiter.value,
+          writeDelimiter: writeDelimiterSelect.value,
+          customWrite: customWriteDelimiter.value,
+        };
+        safeSet(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+      }
+
+      async function loadSettings() {
+        const raw = await safeGet(STORAGE_SETTINGS_KEY, "");
+        if (!raw) {
+          updateSettingsVisibility();
+          return;
+        }
+        try {
+          const s = JSON.parse(raw);
+          if (s.parseDelimiter) parseDelimiterSelect.value = s.parseDelimiter;
+          if (typeof s.customParse === "string")
+            customParseDelimiter.value = s.customParse;
+          if (s.writeDelimiter) writeDelimiterSelect.value = s.writeDelimiter;
+          if (typeof s.customWrite === "string")
+            customWriteDelimiter.value = s.customWrite;
+        } catch (e) {
+          console.warn("Failed to parse settings", e);
+        }
+        updateSettingsVisibility();
+      }
+
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function getParseTokens(text) {
+        let regex;
+        switch (parseDelimiterSelect.value) {
+          case "comma":
+            regex = /[\,\n]+/;
+            break;
+          case "dunhao":
+            regex = /[、\n]+/;
+            break;
+          case "semicolon":
+            regex = /[;\n]+/;
+            break;
+          case "pipe":
+            regex = /[\|\n]+/;
+            break;
+          case "custom":
+            regex = new RegExp(
+              "(" + escapeRegExp(customParseDelimiter.value || "\n") + ")+",
+              "g"
+            );
+            break;
+          default:
+            regex = /[\,\n]+/;
+        }
+        const rawTokens = text.split(regex).map((t) => t.trim());
+        return rawTokens.filter((t) => t.length > 0);
+      }
+
+      function getWriteDelimiter() {
+        switch (writeDelimiterSelect.value) {
+          case "newline":
+            return "\n";
+          case "comma":
+            return ",";
+          case "custom":
+            return customWriteDelimiter.value || "\n";
+          default:
+            return "\n";
+        }
+      }
+
+      function sendLoadComponents(token, key) {
         log("➡️ Sending message to code.js ...");
         parent.postMessage(
-          {pluginMessage: {type: "loadComponents", token: token, teamKey: key}},
+          {
+            pluginMessage: {
+              type: "loadComponents",
+              token: token,
+              teamKey: key,
+            },
+          },
           "*"
         );
+      }
+
+      async function tryAutoLoad() {
+        const cachedToken = await safeGet(STORAGE_TOKEN_KEY, "");
+        const cachedKey = await safeGet(STORAGE_TEAMKEY_KEY, "");
+        const autoLoadRaw = await safeGet(STORAGE_AUTOLOAD_KEY, "true");
+        const autoLoadEnabled = String(autoLoadRaw) === "true";
+        if (cachedToken) tokenInput.value = cachedToken;
+        if (cachedKey) teamKeyInput.value = cachedKey;
+        autoLoadSwitch.checked = autoLoadEnabled;
+        if (autoLoadEnabled && cachedToken && cachedKey) {
+          log("⚙️ Auto-loading 'table-cell' Components with cached values...");
+          sendLoadComponents(cachedToken.trim(), cachedKey.trim());
+        }
+      }
+
+      // Persist inputs whenever they change（自动选择合适存储）
+      tokenInput.addEventListener("input", () => {
+        safeSet(STORAGE_TOKEN_KEY, tokenInput.value);
+      });
+      teamKeyInput.addEventListener("input", () => {
+        safeSet(STORAGE_TEAMKEY_KEY, teamKeyInput.value);
+      });
+
+      // Button click: also persist then load
+      document.getElementById("load").onclick = function () {
+        const token = tokenInput.value.trim();
+        const key = teamKeyInput.value.trim();
+        safeSet(STORAGE_TOKEN_KEY, token);
+        safeSet(STORAGE_TEAMKEY_KEY, key);
+        sendLoadComponents(token, key);
       };
+
+      // Auto-load switch persistence
+      autoLoadSwitch.addEventListener("change", () => {
+        safeSet(STORAGE_AUTOLOAD_KEY, String(autoLoadSwitch.checked));
+      });
+
+      // Settings persistence and UI behavior
+      parseDelimiterSelect.addEventListener("change", () => {
+        updateSettingsVisibility();
+        saveSettings();
+      });
+      writeDelimiterSelect.addEventListener("change", () => {
+        updateSettingsVisibility();
+        saveSettings();
+      });
+      customParseDelimiter.addEventListener("input", saveSettings);
+      customWriteDelimiter.addEventListener("input", saveSettings);
+      // “保留空项”已移除，无需监听
 
       onmessage = function (event) {
         var msg = event.data.pluginMessage;
@@ -180,18 +447,67 @@
 
         if (msg.type === "log") log("🟢 " + msg.message);
 
+        // 主线程返回存储值
+        if (msg.type === "storageValues" && msg.requestId) {
+          const resolver = storageRequests[msg.requestId];
+          if (resolver) {
+            resolver(msg.values || {});
+            delete storageRequests[msg.requestId];
+          }
+        }
+
         if (msg.type === "componentsLoaded") {
           const components = msg.components;
           componentOptions = components.map((c) => ({
             name: c.name,
             key: c.key,
           }));
-          const componentText = components
-            .map((c) => `${c.name} (${c.key})`)
-            .join("\n");
-          document.getElementById("componentTextarea").value = componentText;
+          // 尝试恢复列表项（如果缓存中有）
+          restoreListItemsIfAny();
+        }
+
+        // 打印表头组件信息以便校验
+        if (msg.type === "headerComponentInfo") {
+          if (msg.header) {
+            const h = msg.header;
+            log(
+              "✅ 表头组件: name=" +
+                h.name +
+                ", key=" +
+                h.key +
+                ", set=" +
+                (h.setName || "")
+            );
+          } else {
+            log("⚠️ 未匹配到表头组件（header / 状态=简约）");
+            if (msg.error) log("详情: " + msg.error);
+          }
         }
       };
+
+      // 插入表头：根据当前文本或列表项生成 tokens，并发送到主线程（不清空文本）
+      document.getElementById("insertHeaders").addEventListener("click", () => {
+        const items = itemContainer.querySelectorAll(".component-item");
+        let tokens = [];
+        if (items.length > 0) {
+          items.forEach((item) => {
+            const input = item.querySelector("input");
+            const val = (input.value || "").trim();
+            if (val.length > 0) tokens.push(val);
+          });
+        } else {
+          const text = document.getElementById("componentTextarea").value || "";
+          tokens = getParseTokens(text);
+        }
+        if (!tokens || tokens.length === 0) {
+          log("⚠️ 无可用表头内容");
+          return;
+        }
+        parent.postMessage(
+          { pluginMessage: { type: "insertHeaderComponents", tokens } },
+          "*"
+        );
+      });
 
       document.getElementById("viewSwitch").onchange = function () {
         const isChecked = this.checked;
@@ -199,13 +515,16 @@
         const itemList = document.getElementById("itemList");
 
         if (isChecked) {
+          // 保存当前内容，切换到列表视图并按逗号/换行分离填入输入框
+          originalTextareaContent = textarea.value;
           textarea.style.display = "none";
           itemList.style.display = "block";
-          parseTextareaAndRenderItems();
+          fillInputsFromTextareaTokens();
         } else {
+          // 关闭时根据当前输入框的顺序与数量更新 textarea 内容
           textarea.style.display = "block";
           itemList.style.display = "none";
-          updateTextareaFromItems();
+          updateTextareaWithInputTokens();
         }
       };
 
@@ -218,12 +537,13 @@
         .addEventListener("click", function (e) {
           if (e.target && e.target.classList.contains("delete-btn")) {
             e.target.parentElement.remove();
+            if (typeof persistListItems === "function") persistListItems();
           }
         });
 
       function parseTextareaAndRenderItems() {
         const text = document.getElementById("componentTextarea").value;
-        const lines = text.split("\n").filter((line) => line.trim() !== "");
+        const lines = getParseTokens(text).filter((line) => line !== undefined);
         const itemContainer = document.getElementById("itemContainer");
         itemContainer.innerHTML = "";
         lines.forEach((line) => {
@@ -233,6 +553,30 @@
           } else {
             createItem(line, "");
           }
+        });
+        persistListItems();
+      }
+
+      // 根据逗号和换行分割文本，并按顺序填充到输入框
+      function fillInputsFromTextareaTokens() {
+        const text = document.getElementById("componentTextarea").value || "";
+        const tokens = text
+          .split(/[,\n]+/)
+          .map((t) => t.trim())
+          .filter((t) => t.length > 0);
+
+        const itemContainer = document.getElementById("itemContainer");
+        const items = itemContainer.querySelectorAll(".component-item");
+
+        // 若现有项目不够，创建新的项目以承载所有token
+        for (let i = items.length; i < tokens.length; i++) {
+          createItem("", "");
+        }
+
+        const updatedItems = itemContainer.querySelectorAll(".component-item");
+        tokens.forEach((token, idx) => {
+          const input = updatedItems[idx].querySelector("input");
+          input.value = token;
         });
       }
 
@@ -261,11 +605,19 @@
           const option = document.createElement("option");
           option.value = opt.name;
           option.textContent = opt.name;
-          if (opt.name === name) {
-            option.selected = true;
-          }
+          // 先按传入的名称标记
+          if (opt.name === name) option.selected = true;
           select.appendChild(option);
         });
+        // 若未指定名称或未匹配到，则默认选中第 6 项（索引 5）
+        const matchedIndex = componentOptions.findIndex(
+          (opt) => opt.name === name
+        );
+        if (matchedIndex >= 0) {
+          select.selectedIndex = matchedIndex;
+        } else if (select.options.length > 0) {
+          select.selectedIndex = Math.min(5, select.options.length - 1);
+        }
 
         const input = document.createElement("input");
         input.type = "text";
@@ -275,13 +627,203 @@
         deleteBtn.textContent = "Delete";
         deleteBtn.className = "delete-btn";
 
+        // 交换左右顺序：先输入框，再选择框，最后删除按钮
         itemDiv.appendChild(select);
         itemDiv.appendChild(input);
         itemDiv.appendChild(deleteBtn);
         itemContainer.appendChild(itemDiv);
       }
 
+      // 将当前输入框的值按顺序写回 textarea，以换行分隔
+      function updateTextareaWithInputTokens() {
+        const items = document.querySelectorAll(".component-item");
+        const tokens = [];
+        items.forEach((item) => {
+          const input = item.querySelector("input");
+          const val = (input.value || "").trim();
+          if (val.length > 0) tokens.push(val);
+        });
+        document.getElementById("componentTextarea").value = tokens.join("\n");
+      }
+
+      // ===== 覆盖与增强：分隔符、保留空项、拖拽排序、批量操作、模糊匹配 =====
+      // 覆盖：根据设置解析分隔符并填充输入框
+      function fillInputsFromTextareaTokens() {
+        const text = document.getElementById("componentTextarea").value || "";
+        const tokens = getParseTokens(text);
+
+        const items = itemContainer.querySelectorAll(".component-item");
+        for (let i = items.length; i < tokens.length; i++) {
+          createItem("", "");
+        }
+        const updatedItems = itemContainer.querySelectorAll(".component-item");
+        tokens.forEach((token, idx) => {
+          const input = updatedItems[idx].querySelector("input");
+          input.value = token;
+        });
+        persistListItems();
+      }
+
+      // 覆盖：写回时使用可配置分隔符（不保留空项）
+      function updateTextareaWithInputTokens() {
+        const items = document.querySelectorAll(".component-item");
+        const tokens = [];
+        items.forEach((item) => {
+          const input = item.querySelector("input");
+          const val = (input.value || "").trim();
+          if (val.length > 0) tokens.push(val);
+        });
+        document.getElementById("componentTextarea").value = tokens.join(
+          getWriteDelimiter()
+        );
+        persistListItems();
+      }
+
+      // 包装原 createItem，添加选择复选框、拖拽、模糊匹配默认选择、事件持久化
+      const originalCreateItem = createItem;
+      let lastSelectedName = "";
+      createItem = function (name = "", value = "") {
+        originalCreateItem(name, value);
+        const itemDiv = itemContainer.lastElementChild;
+        if (!itemDiv) return;
+        // 添加选择复选框（插入到删除按钮前）
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "select-checkbox";
+        const deleteBtn = itemDiv.querySelector(".delete-btn");
+        itemDiv.insertBefore(checkbox, deleteBtn);
+
+        // 拖拽排序
+        itemDiv.draggable = true;
+        itemDiv.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData(
+            "text/plain",
+            Array.from(itemContainer.children).indexOf(itemDiv)
+          );
+        });
+        itemDiv.addEventListener("dragover", (e) => {
+          e.preventDefault();
+        });
+        itemDiv.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const fromIndex = parseInt(e.dataTransfer.getData("text/plain"), 10);
+          const toIndex = Array.from(itemContainer.children).indexOf(itemDiv);
+          if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+          const children = Array.from(itemContainer.children);
+          const moved = children[fromIndex];
+          if (toIndex === children.length - 1) {
+            itemContainer.appendChild(moved);
+          } else {
+            itemContainer.insertBefore(moved, children[toIndex]);
+          }
+          persistListItems();
+        });
+
+        // 模糊匹配默认选择与事件持久化
+        const select = itemDiv.querySelector("select");
+        const input = itemDiv.querySelector("input[type=text]");
+        if (select) {
+          const matchedIndex = componentOptions.findIndex(
+            (opt) => opt.name === name
+          );
+          const fuzzyIndex =
+            input && input.value
+              ? componentOptions.findIndex((opt) =>
+                  opt.name
+                    .toLowerCase()
+                    .includes(String(input.value).toLowerCase())
+                )
+              : -1;
+          const lastIndex = lastSelectedName
+            ? componentOptions.findIndex((opt) => opt.name === lastSelectedName)
+            : -1;
+          if (matchedIndex >= 0) {
+            select.selectedIndex = matchedIndex;
+          } else if (fuzzyIndex >= 0) {
+            select.selectedIndex = fuzzyIndex;
+          } else if (lastIndex >= 0) {
+            select.selectedIndex = lastIndex;
+          } else if (select.options.length > 0) {
+            select.selectedIndex = Math.min(5, select.options.length - 1);
+          }
+
+          select.addEventListener("change", () => {
+            lastSelectedName = select.value;
+            persistListItems();
+          });
+        }
+        if (input) input.addEventListener("input", () => persistListItems());
+      };
+
+      // 批量操作工具栏
+      document
+        .getElementById("pasteBatch")
+        .addEventListener("click", async () => {
+          try {
+            const text = await navigator.clipboard.readText();
+            document.getElementById("componentTextarea").value = text;
+            if (document.getElementById("viewSwitch").checked)
+              fillInputsFromTextareaTokens();
+          } catch (e) {
+            const text = prompt("Paste here:", "");
+            if (text !== null) {
+              document.getElementById("componentTextarea").value = text;
+              if (document.getElementById("viewSwitch").checked)
+                fillInputsFromTextareaTokens();
+            }
+          }
+        });
+
+      document
+        .getElementById("deleteSelected")
+        .addEventListener("click", () => {
+          const items = Array.from(
+            itemContainer.querySelectorAll(".component-item")
+          );
+          items.forEach((item) => {
+            const cb = item.querySelector(".select-checkbox");
+            if (cb && cb.checked) item.remove();
+          });
+          persistListItems();
+        });
+
+      document.getElementById("clearAll").addEventListener("click", () => {
+        itemContainer.innerHTML = "";
+        persistListItems();
+      });
+
+      // 列表项缓存与恢复
+      function persistListItems() {
+        const items = Array.from(
+          itemContainer.querySelectorAll(".component-item")
+        ).map((item) => {
+          const select = item.querySelector("select");
+          const input = item.querySelector("input[type=text]");
+          return {
+            name: select ? select.value : "",
+            value: input ? input.value : "",
+          };
+        });
+        safeSet(STORAGE_LIST_ITEMS_KEY, JSON.stringify(items));
+        saveSettings();
+      }
+
+      async function restoreListItemsIfAny() {
+        const raw = await safeGet(STORAGE_LIST_ITEMS_KEY, "");
+        if (!raw) return;
+        try {
+          const items = JSON.parse(raw);
+          itemContainer.innerHTML = "";
+          items.forEach((it) => createItem(it.name, it.value));
+        } catch (e) {
+          console.warn("Failed to restore items", e);
+        }
+      }
+
       log("UI ready.");
+      // 初始化：加载设置并根据偏好决定是否自动加载
+      loadSettings();
+      tryAutoLoad();
     </script>
   </body>
 </html>
