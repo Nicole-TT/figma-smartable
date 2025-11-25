@@ -4,49 +4,435 @@
     <meta charset="UTF-8" />
     <title>Smart Table Generator</title>
     <style>
-      body {
-        font-family: Inter, sans-serif;
+      /* Shadcn UI Design System */
+      :root {
+        --background: 0 0% 100%;
+        --fillbackground: 0 0% 98%;
+        --foreground: 0 0% 10%;
+        --card: 0 0% 100%;
+        --card-foreground: 222.2 84% 4.9%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222.2 84% 4.9%;
+        --primary: 0 0% 9%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 0 0% 96%;
+        --secondary-foreground: 0 0% 9%;
+        --muted: 210 40% 96%;
+        --muted-foreground: 0 0% 70%;
+        --accent: 0 0% 96%;
+        --accent-foreground: 222.2 84% 4.9%;
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 210 40% 98%;
+        --border: 0 0% 90%;
+        --input: 214.3 31.8% 91.4%;
+        --ring: 0 0% 9%;
+        --radius: 0.5rem;
+      }
+
+      /* Dark mode support */
+      .dark {
+        --background: 0 0 4%;
+        --foreground: 0 0 90%;
+        --fillbackground: 0 0% 12%;
+        --card: 222.2 84% 4.9%;
+        --card-foreground: 0 0 90%;
+        --popover: 222.2 84% 4.9%;
+        --popover-foreground: 0 0 10%;
+        --primary: 0 0% 100%;
+        --primary-foreground: 0 0% 9%;
+        --secondary: 0 0% 17%;
+        --secondary-foreground: 0 0% 86%;
+        --muted: 217.2 32.6% 17.5%;
+        --muted-foreground: 0 0% 30%;
+        --accent: 0 0 20%;
+        --accent-foreground: 210 40% 98%;
+        --destructive: 0 62.8% 30.6%;
+        --destructive-foreground: 210 40% 98%;
+        --border: 0 0 25%;
+        --input: 217.2 32.6% 17.5%;
+        --ring: 0 0% 100%;
+      }
+
+      
+
+      * {
         margin: 0;
-        padding: 16px;
-        background: #f8f9fa;
+        padding: 0;
+        box-sizing: border-box;
       }
+
+      /* Smooth transitions for theme changes */
+      * {
+        transition: background-color 0.2s ease, color 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .mb0 {
+        margin-bottom: 0 !important;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        margin: 0;
+        padding: 0 16px 16px;
+        background: hsl(var(--background));
+        color: hsl(var(--foreground));
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
       h2 {
-        font-size: 16px;
-        margin-bottom: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+        color: hsl(var(--foreground));
       }
+
       label {
         display: block;
-        margin-bottom: 4px;
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 500;
+        color: hsl(var(--foreground));
       }
-      input,
-      select,
-      button {
+
+      /* Shadcn UI Input */
+      .shadcn-input {
         width: 100%;
-        padding: 8px;
-        margin-bottom: 12px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        font-size: 13px;
+        padding: 8px 12px;
+        margin-bottom: 16px;
+        border: 1px solid hsl(var(--border));
+        border-radius: var(--radius);
+        font-size: 14px;
+        background: hsl(var(--background));
+        color: hsl(var(--foreground));
+        transition: all 0.2s ease;
+        outline: none;
       }
-      button {
-        background-color: #007aff;
-        color: white;
-        border: none;
+
+      .shadcn-input:focus {
+        border-color: hsl(var(--ring));
+        box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+      }
+
+      .shadcn-input::placeholder {
+        color: hsl(var(--muted-foreground));
+      }
+
+      /* Shadcn UI Select */
+      .shadcn-select {
+        width: 100%;
+        padding: 8px 12px;
+        margin-bottom: 16px;
+        border: 1px solid hsl(var(--border));
+        border-radius: var(--radius);
+        font-size: 14px;
+        background: hsl(var(--background));
+        color: hsl(var(--foreground));
         cursor: pointer;
+        transition: all 0.2s ease;
+        outline: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 8px center;
+        background-size: 16px;
+        padding-right: 32px;
       }
-      button:hover {
-        background-color: #005fce;
+
+      .shadcn-select:focus {
+        border-color: hsl(var(--ring));
+        box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
       }
+
+      /* Shadcn UI Button */
+      .shadcn-button {
+        width: 100%;
+        padding: 10px 16px;
+        /* margin-bottom: 16px; */
+        border: none;
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        outline: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .shadcn-button[disabled],
+      .shadcn-button.loading {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .shadcn-button-primary {
+        background: hsl(var(--primary));
+        color: hsl(var(--primary-foreground));
+        border: 1px solid transparent;
+      }
+
+      .shadcn-button-primary:hover {
+        background: hsl(var(--primary) / 0.9);
+        border-color: hsl(var(--ring) / 0.3);
+      }
+
+      /* Dark mode primary button enhancements */
+      .dark .shadcn-button-primary {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+
+      .dark .shadcn-button-primary:hover {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      }
+
+      .shadcn-button-secondary {
+        background: hsl(var(--secondary));
+        color: hsl(var(--secondary-foreground));
+      }
+
+      .shadcn-button-secondary:hover {
+        background: hsl(var(--secondary) / 0.8);
+      }
+
+      .shadcn-button-destructive {
+        background: hsl(var(--destructive));
+        color: hsl(var(--destructive-foreground));
+      }
+
+      .shadcn-button-destructive:hover {
+        background: hsl(var(--destructive) / 0.9);
+      }
+
+      .shadcn-button-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+        margin-bottom: 0;
+      }
+
+      /* Shadcn UI Textarea */
+      .shadcn-textarea {
+        width: 100%;
+        padding: 8px 12px;
+        margin-bottom: 16px;
+        border: 1px solid hsl(var(--border));
+        border-radius: var(--radius);
+        font-size: 14px;
+        background: hsl(var(--fillbackground));
+        color: hsl(var(--foreground));
+        resize: vertical;
+        min-height: 80px;
+        transition: all 0.2s ease;
+        outline: none;
+        font-family: inherit;
+      }
+
+      .shadcn-textarea:focus {
+        border-color: hsl(var(--ring));
+        box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+      }
+
+      .shadcn-textarea::placeholder {
+        color: hsl(var(--muted-foreground));
+      }
+
+      /* Shadcn UI Switch */
+      .shadcn-switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+      }
+
+      .shadcn-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .shadcn-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: hsl(var(--border));
+        transition: all 0.2s ease;
+        border-radius: 24px;
+      }
+
+      .shadcn-slider:before {
+        position: absolute;
+        content: "";
+        height: 16px;
+        width: 16px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: all 0.2s ease;
+        border-radius: 50%;
+      }
+
+      input:checked + .shadcn-slider {
+        background-color: hsl(var(--primary));
+      }
+
+      input:checked + .shadcn-slider:before {
+        transform: translateX(20px);
+      }
+
+      /* Shadcn UI Checkbox */
+      .shadcn-checkbox {
+        width: 16px;
+        height: 16px;
+        border: 1px solid hsl(var(--border));
+        border-radius: 4px;
+        background: hsl(var(--background));
+        cursor: pointer;
+        position: relative;
+        transition: all 0.2s ease;
+        appearance: none;
+      }
+
+      .shadcn-checkbox:checked {
+        background: hsl(var(--primary));
+        border-color: hsl(var(--primary));
+      }
+
+      .shadcn-checkbox:checked::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 1px;
+        width: 4px;
+        height: 8px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+
+      /* Legacy styles for compatibility */
       .log {
-        font-size: 11px;
-        background: #fff;
-        border: 1px solid #ddd;
-        padding: 6px;
+        font-size: 12px;
+        background: hsl(var(--card));
+        border: 1px solid hsl(var(--border));
+        padding: 12px;
         height: 80px;
         overflow: auto;
+        border-radius: var(--radius);
+        margin-top: 16px;
       }
+
+      /* Theme toggle styles */
+      .icon-button {
+        background: hsl(var(--background));
+        border: 0 solid hsl(var(--border));
+        border-radius: var(--radius);
+        padding: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        width: 28px;
+        height: 28px;
+        font-size: 16px;
+      }
+
+      .icon-button:hover {
+        background: hsl(var(--accent));
+      }
+
+      .dark .icon-button {
+        background: hsl(var(--accent) / 0.3);
+        border-color: hsl(var(--ring) / 0.5);
+      }
+
+      .dark .icon-button:hover {
+        background: hsl(var(--accent) / 0.5);
+      }
+
+      .theme-icon {
+        width: 16px;
+        height: 16px;
+        stroke: hsl(var(--foreground));
+        transition: all 0.2s ease;
+      }
+
+      .theme-toggle.dark .sun-icon {
+        display: none;
+      }
+
+      .theme-toggle.light .moon-icon {
+        display: none;
+      }
+
+      /* Additional layout improvements */
+      .plugin_title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      .formlabel {
+        margin-bottom: 8px;
+      }
+
+      .table_content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .list-toolbar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      #rowCountMenu {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        background: hsl(var(--background));
+        border: 1px solid hsl(var(--border));
+        border-radius: var(--radius);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        margin: 0;
+        padding: 4px 0;
+        list-style: none;
+        display: none;
+        z-index: 100;
+        min-width: 100px;
+      }
+
+      #rowCountMenu li {
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 14px;
+        color: hsl(var(--foreground));
+      }
+
+      #rowCountMenu li:hover {
+        background: hsl(var(--accent));
+      }
+
+      /* Library menu item styles */
+      #libraryMenu li {
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 14px;
+        color: hsl(var(--foreground));
+      }
+
+      #libraryMenu li:hover {
+        background: hsl(var(--accent));
+      }
+
       .component-item {
         display: flex;
         align-items: center;
@@ -57,165 +443,542 @@
         gap: 8px;
         margin-bottom: 8px;
       }
-      .component-item select {
-        width: 120px;
-        margin-right: 8px;
-        margin-bottom: 0;
-        order: 1;
-      }
-      .component-item input {
-        flex-grow: 1;
-        margin-right: 8px;
-        margin-bottom: 0;
-        order: 0;
-      }
-      .component-item .delete-btn {
-        width: auto;
-        padding: 4px 8px;
-        background-color: #f44336;
-        order: 2;
-      }
-      .switch-container {
+      /* Component item styles with shadcn UI */
+      .component-item {
         display: flex;
         align-items: center;
         margin-bottom: 12px;
+        gap: 8px;
       }
+
+      .component-item .shadcn-input {
+        flex: 1;
+        margin-bottom: 0;
+        order: 1;
+      }
+
+      .component-item .shadcn-select {
+        width: 120px;
+        margin-bottom: 0;
+        order: 2;
+      }
+
+      .component-item .shadcn-checkbox {
+        order: 0;
+        margin-bottom: 0;
+      }
+
+      .component-item .shadcn-button-sm {
+        order: 4;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        padding: 0;
+        margin-bottom: 0;
+      }
+
+      .component-item .add-btn {
+        order: 3;
+      }
+      /* Switch container with shadcn UI styling */
+      .switch-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
       .switch-label {
-        margin-left: 8px;
-        font-size: 13px;
-        font-weight: 500;
+        font-size: 14px;
+        font-weight: 400;
+        color: hsl(var(--foreground));
+        margin: 0;
       }
-      .switch {
-        position: relative;
-        display: inline-block;
-        width: 34px;
-        height: 20px;
+      .table_content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
       }
-      .switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
+      .table_switch-label {
+        margin-bottom: 0;
       }
-      .slider {
-        position: absolute;
+      .plugin_title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: auto;
+        margin-bottom: 16px;
+        position: fixed;
+        width: calc(100% - 32px);
+        background: hsl(var(--background));
+        z-index: 2;
+        height: 64px;
+      }
+      /* #openSettings {
+        margin-left: 12px;
+        background: transparent;
+        border: none;
+        color: #333;
         cursor: pointer;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color: #ccc;
-        transition: 0.4s;
+        width: auto;
+        margin-bottom: 0;
+        padding: 0;
+        font-size: 14px;
+      } */
+      .input-title {
+        font-size: 14px;
       }
-      .slider:before {
-        position: absolute;
-        content: "";
-        height: 12px;
-        width: 12px;
-        left: 4px;
-        bottom: 4px;
-        background-color: white;
-        transition: 0.4s;
-      }
-      input:checked + .slider {
-        background-color: #007aff;
-      }
-      input:checked + .slider:before {
-        transform: translateX(14px);
-      }
-      .slider.round {
-        border-radius: 20px;
-      }
-      .slider.round:before {
-        border-radius: 50%;
+      .btn-size {
+        width: auto;
+        padding: 4px 8px;
+        font-weight: 400;
       }
     </style>
+    <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_41663_9.441ff0fe09d7fa53d6f4d762925f6c9e.js"></script>
   </head>
   <body>
-    <h2>Smart Table Generator</h2>
-
-    <label>Access Token</label>
-    <input
-      id="token"
-      type="text"
-      placeholder="Paste your personal access token"
-    />
-
-    <label>Component Library Key</label>
-    <input id="teamKey" type="text" placeholder="Enter a Figma file key" />
-
-    <button id="load">Load 'table-cell' Components</button>
-
-    <div class="switch-container">
-      <label class="switch">
-        <input type="checkbox" id="autoLoadSwitch" />
-        <span class="slider round"></span>
-      </label>
-      <label for="autoLoadSwitch" class="switch-label">启动时自动加载</label>
-    </div>
-
     <div id="settings">
-      <details id="delimiterSettings">
-        <summary>高级分隔符设置</summary>
-        <div style="margin-top: 8px">
-          <label>解析分隔符</label>
-          <select id="parseDelimiterSelect">
-            <option value="comma">逗号/换行</option>
-            <option value="dunhao">顿号/换行</option>
-            <option value="semicolon">分号/换行</option>
-            <option value="pipe">管道/换行</option>
-            <option value="custom">自定义</option>
-          </select>
-          <input
-            id="customParseDelimiter"
-            type="text"
-            placeholder="输入自定义分隔符"
-            style="display: none"
-          />
+      <div id="settingsPanel" style="display: none">
+        <div class="plugin_title">
+          <h2>设置</h2>
+          <p
+            id="settingsClose"
+            style="cursor: pointer; color: #007aff; margin: 0; font-size: 14px"
+          >
+            关闭
+          </p>
         </div>
-        <div style="margin-top: 8px">
-          <label>写回分隔符</label>
-          <select id="writeDelimiterSelect">
-            <option value="newline">换行</option>
-            <option value="comma">逗号</option>
-            <option value="custom">自定义</option>
-          </select>
+        <div style="padding-top: 64px">
+          <label class="formlabel">Figma Access Token</label>
           <input
-            id="customWriteDelimiter"
+            id="token"
             type="text"
-            placeholder="输入自定义写回分隔符"
-            style="display: none"
+            placeholder="Paste your personal access token"
+            class="shadcn-input"
           />
+          <label class="formlabel">组件库</label>
+          <div
+            id="libraryCombo"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              position: relative;
+            "
+          >
+            <input id="teamKey" type="hidden" />
+            <input
+              id="teamKeyDisplay"
+              type="text"
+              class="shadcn-select"
+              placeholder="选择组件库"
+              readonly
+              style="flex: 1"
+            />
+            <ul
+              id="libraryMenu"
+              style="
+                position: absolute;
+                top: calc(100% - 12px);
+                left: 0;
+                right: 0;
+                width: 100%;
+                background: hsl(var(--background));
+                border: 1px solid hsl(var(--border));
+                border-radius: var(--radius);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                margin: 0;
+                padding: 4px 0;
+                list-style: none;
+                display: none;
+                z-index: 100;
+                max-height: 240px;
+                overflow: auto;
+              "
+            ></ul>
+          </div>
+          <div
+            style="
+              display: flex;
+              gap: 8px;
+              align-items: center;
+              margin-bottom: 16px;
+            "
+          >
+            <button
+              id="load"
+              class="shadcn-button shadcn-button-primary loadButton"
+            >
+              手动加载组件
+            </button>
+            <button
+              id="clearCache"
+              class="shadcn-button shadcn-button-destructive"
+              title="清除所有缓存"
+            >
+              清除缓存
+            </button>
+          </div>
+          <div class="switch-container">
+            <label class="shadcn-switch">
+              <input type="checkbox" id="autoLoadSwitch" />
+              <span class="shadcn-slider"></span>
+            </label>
+            <label for="autoLoadSwitch" class="switch-label"
+              >启动时自动加载</label
+            >
+          </div>
         </div>
-      </details>
-    </div>
-
-    <div class="switch-container">
-      <label class="switch">
-        <input type="checkbox" id="viewSwitch" />
-        <span class="slider round"></span>
-      </label>
-      <label for="viewSwitch" class="switch-label">Toggle Item View</label>
-    </div>
-    <textarea
-      id="componentTextarea"
-      style="height: 150px; width: 100%; box-sizing: border-box"
-    ></textarea>
-    <div style="margin-top: 8px">
-      <button id="insertHeaders">插入表头</button>
-    </div>
-    <div id="itemList" style="display: none">
-      <div class="list-toolbar">
-        <button id="pasteBatch">Paste Batch</button>
-        <button id="deleteSelected">Delete Selected</button>
-        <button id="clearAll">Clear All</button>
+        <!-- 分隔符设置已移除，解析固定为分号或换行 -->
       </div>
-      <div id="itemContainer"></div>
-      <button id="addItem">Add Item</button>
     </div>
+    <!-- 主面板内容容器：默认显示，切换到“设置”时隐藏 -->
+    <div id="mainPanel">
+      <div class="plugin_title">
+        <h2>智能表格生成器</h2>
+        <div style="display: flex; align-items: center">
+          <button
+            id="themeToggle"
+            class="theme-toggle light icon-button shadcn-button-secondary"
+            title="切换主题"
+          >
+            <iconpark-icon
+              name="sun-one"
+              class="theme-icon sun-icon icon"
+              style="width: 20px"
+            ></iconpark-icon>
+            <iconpark-icon
+              name="moon"
+              class="theme-icon moon-icon icon"
+              style="width: 20px"
+            ></iconpark-icon>
+          </button>
 
-    <div class="log" id="log"></div>
+          <button
+            id="openSettings"
+            class="shadcn-button shadcn-button-secondary icon-button"
+            style="margin-left: 4px"
+          >
+            <iconpark-icon
+              name="setting-one"
+              style="width: 20px"
+              class="icon"
+            ></iconpark-icon>
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: flex-start; padding-top: 64px">
+        <div
+          class="AIAgent"
+          style="
+            width: 240px;
+            padding: 0 16px 0 0;
+            border-right: 1px solid hsl(var(--border));
+            height: calc(100vh - 32px - 28px);
+            position: fixed;
+          "
+        >
+          <!-- 接入dify工作流，解析文档表格 -->
+          <div class="input-group">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500"
+              >上传需求文档</label
+            >
+            <input type="file" id="fileInput" class="shadcn-input" />
+          </div>
+
+          <div class="input-group" style="margin-top: 12px">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500"
+              >内容生成条数 (可选)</label
+            >
+            <input
+              type="number"
+              id="numInput"
+              class="shadcn-input"
+              placeholder="请输入数字（可选）"
+            />
+          </div>
+
+          <button
+            id="runBtn"
+            class="shadcn-button shadcn-button-primary"
+            style="margin-top: 12px"
+          >
+            执行工作流
+          </button>
+
+          <div id="result" style="display: none"></div>
+        </div>
+
+        <div class="generateArea" style="flex: 1; padding-left: 256px">
+          <!-- 解析后的列表容器：根据【列表开始】【列表结束】生成标题列表 -->
+          <div
+            id="parsedTablesList"
+            style="padding: 0px 0 8px; display: none"
+          ></div>
+          <div class="table_content">
+            <p class="input-title">表格字段</p>
+            <div class="switch-container">
+              <label class="shadcn-switch table_switch-label">
+                <input type="checkbox" id="viewSwitch" />
+                <span class="shadcn-slider"></span>
+              </label>
+              <label for="viewSwitch" class="switch-label table_switch-label"
+                >列表视图</label
+              >
+            </div>
+          </div>
+          <textarea
+            id="componentTextarea"
+            class="shadcn-textarea"
+            style="height: 150px"
+            placeholder="在此输入字段；用分号或换行分隔"
+          ></textarea>
+
+          <div id="itemList" style="display: none">
+            <div class="list-toolbar" style="display: none">
+              <button
+                id="pasteBatch"
+                class="shadcn-button shadcn-button-secondary"
+                style="display: none"
+              >
+                Paste Batch
+              </button>
+              <button
+                id="deleteSelected"
+                class="shadcn-button shadcn-button-destructive"
+              >
+                Delete Selected
+              </button>
+              <button
+                id="clearAll"
+                class="shadcn-button shadcn-button-secondary"
+              >
+                Clear All
+              </button>
+            </div>
+            <div id="itemContainer"></div>
+          </div>
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+              align-items: flex-start;
+            "
+          >
+            <label style="display: block">
+              <div
+                id="rowCountBox"
+                style="display: inline-block; position: relative"
+              >
+                <input
+                  type="number"
+                  id="rowCount"
+                  value="5"
+                  min="1"
+                  max="30"
+                  class="shadcn-input"
+                  style="width: 100px; margin-right: 8px; margin-bottom: 0"
+                />
+                <button
+                  id="rowCountToggle"
+                  type="button"
+                  aria-label="打开预设"
+                  class="shadcn-button shadcn-button-secondary shadcn-button-sm"
+                  style="
+                    position: absolute;
+                    right: 14px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: 24px;
+                    height: 24px;
+                    padding: 0;
+                    margin: 0;
+                    font-size: 12px;
+                  "
+                >
+                  ▾
+                </button>
+                <ul
+                  id="rowCountMenu"
+                  style="
+                    position: absolute;
+                    top: calc(100% + 4px);
+                    right: 0;
+                    background: #fff;
+                    border: 1px solid #ddd;
+                    border-radius: 4px;
+                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+                    margin: 0;
+                    padding: 4px 0;
+                    list-style: none;
+                    display: none;
+                    z-index: 100;
+                    min-width: 100px;
+                  "
+                >
+                  <li data-value="5" style="padding: 6px 8px; cursor: pointer">
+                    5
+                  </li>
+                  <li data-value="10" style="padding: 6px 8px; cursor: pointer">
+                    10
+                  </li>
+                  <li data-value="15" style="padding: 6px 8px; cursor: pointer">
+                    15
+                  </li>
+                  <li data-value="20" style="padding: 6px 8px; cursor: pointer">
+                    20
+                  </li>
+                  <li data-value="30" style="padding: 6px 8px; cursor: pointer">
+                    30
+                  </li>
+                </ul>
+              </div>
+              条
+            </label>
+
+            <button
+              id="generateAll"
+              class="shadcn-button shadcn-button-primary"
+              style="font-size: 16px"
+            >
+              生成智能表格
+            </button>
+          </div>
+
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+    <!-- /#mainPanel -->
 
     <script>
+      let isWorkflowRunning = false;
+      document.getElementById("runBtn").onclick = async () => {
+        const fileInput = document.getElementById("fileInput");
+        const numInput = document.getElementById("numInput");
+        const resultDiv = document.getElementById("result");
+        const runBtn = document.getElementById("runBtn");
+
+        if (fileInput.files.length === 0) {
+          alert("请先上传文件");
+          return;
+        }
+
+        // 进入加载状态
+        isWorkflowRunning = true;
+        const prevBtnText = runBtn.textContent;
+        runBtn.textContent = "正在执行";
+        runBtn.disabled = true;
+        runBtn.classList.add("loading");
+        runBtn.setAttribute("aria-busy", "true");
+
+        resultDiv.innerText = "正在处理中...";
+        const listContainer = document.getElementById("parsedTablesList");
+        if (listContainer) {
+          listContainer.innerHTML = "";
+          listContainer.style.display = "none";
+        }
+
+        // 读取文件
+        const file = fileInput.files[0];
+        const numRaw = String(numInput.value || "").trim();
+        const numberVal = numRaw === "" ? null : parseFloat(numRaw);
+
+        // 通知 code.ts (沙箱) 发起请求，或者直接在 UI 层发起请求
+        // 注意：Figma 插件 UI 是标准的浏览器环境，可以直接使用 fetch
+        // 但如果在 UI 层直接写 API Key 会有安全风险（见文末安全提示）
+
+        try {
+          const response = await callDifyWorkflow(file, numberVal);
+          resultDiv.innerText = JSON.stringify(response, null, 2);
+          // 尝试解析并渲染列表
+          try {
+            renderParsedTablesFromResult();
+          } catch (e) {
+            console.warn("解析渲染失败", e);
+          }
+
+          // 如果需要根据结果修改 Figma 画布，发送消息给 code.ts
+          // parent.postMessage({ pluginMessage: { type: 'update-canvas', data: response } }, '*')
+        } catch (error) {
+          resultDiv.innerText = "错误: " + error.message;
+        } finally {
+          // 恢复按钮状态
+          isWorkflowRunning = false;
+          runBtn.textContent = prevBtnText;
+          runBtn.disabled = false;
+          runBtn.classList.remove("loading");
+          runBtn.removeAttribute("aria-busy");
+          // 渲染一次（包括错误场景下的空提示）
+          try {
+            renderParsedTablesFromResult();
+          } catch (e) {}
+        }
+      };
+
+      // --- 核心逻辑函数 ---
+
+      const DIFY_API_KEY = "app-1Noru8IcNCgP4NLATfRezfCd"; // 你的 API Key
+      const BASE_URL = "https://ai.finloopg.com/v1";
+      const USER_ID = "figma-user"; // 区分用户的标识
+
+      async function callDifyWorkflow(file, numberVal) {
+        // 1. 上传文件到 Dify
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("user", USER_ID);
+
+        const uploadRes = await fetch(`${BASE_URL}/files/upload`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${DIFY_API_KEY}`,
+            // 'Content-Type': 'application/json'
+            // 注意：使用 FormData 时，不要手动设置 Content-Type，浏览器会自动设置为 multipart/form-data
+          },
+          body: formData,
+        });
+
+        if (!uploadRes.ok) throw new Error("文件上传失败");
+        const uploadData = await uploadRes.json();
+        const fileId = uploadData.id; // 获取到了 file_id
+
+        // 2. 执行工作流
+        const runRes = await fetch(`${BASE_URL}/workflows/run`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${DIFY_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(
+            (() => {
+              const inputs = {
+                list_file: {
+                  type: "document",
+                  transfer_method: "local_file",
+                  upload_file_id: fileId,
+                },
+              };
+              if (numberVal !== null && !Number.isNaN(numberVal)) {
+                inputs["list_number"] = numberVal;
+              }
+              return {
+                inputs,
+                response_mode: "blocking",
+                user: USER_ID,
+              };
+            })()
+          ),
+        });
+
+        if (!runRes.ok) throw new Error("工作流执行失败");
+        const runData = await runRes.json();
+
+        // 返回最终输出
+        return runData.data.outputs;
+      }
+
       let componentOptions = [];
       let originalTextareaContent = "";
       const STORAGE_TOKEN_KEY = "tablePluginToken";
@@ -223,6 +986,10 @@
       const STORAGE_AUTOLOAD_KEY = "tablePluginAutoLoadEnabled";
       const STORAGE_SETTINGS_KEY = "tablePluginSettings";
       const STORAGE_LIST_ITEMS_KEY = "tablePluginListItems";
+      const STORAGE_THEME_KEY = "tablePluginTheme";
+      const STORAGE_LIBRARY_OPTIONS_KEY = "tablePluginLibraryOptions";
+      const STORAGE_LAST_LIBRARY_ITEM = "tablePluginLastLibraryItem";
+      let libraryOptions = [];
 
       // 安全存储封装：优先使用 localStorage；不可用时通过主线程的 clientStorage
       const storageRequests = {};
@@ -237,21 +1004,205 @@
         }
       }
       function storageGet(keys) {
+        console.log("🔍 请求主线程存储读取:", keys);
         return new Promise((resolve) => {
-          const requestId = String(Date.now()) + Math.random();
-          storageRequests[requestId] = resolve;
-          parent.postMessage(
-            { pluginMessage: { type: "storageGet", keys, requestId } },
-            "*"
-          );
+          try {
+            const requestId = String(Date.now()) + Math.random();
+            storageRequests[requestId] = resolve;
+            parent.postMessage(
+              { pluginMessage: { type: "storageGet", keys, requestId } },
+              "*"
+            );
+          } catch (e) {
+            console.error("❌ 发送存储读取请求失败", e);
+            resolve({});
+          }
         });
       }
       function storageSet(items) {
-        parent.postMessage(
-          { pluginMessage: { type: "storageSet", items } },
-          "*"
-        );
+        console.log("📤 发送主线程存储设置请求");
+        try {
+          parent.postMessage(
+            { pluginMessage: { type: "storageSet", items } },
+            "*"
+          );
+        } catch (e) {
+          console.error("❌ 发送存储设置请求失败", e);
+        }
       }
+
+      // === 解析与渲染：根据【列表开始】【列表结束】生成列表并支持“使用” ===
+      function findTextBlocksWithMarkers(rawText) {
+        if (!rawText) return [];
+        const pattern = /【列表开始】([\s\S]*?)【列表结束】/g;
+        const blocks = [];
+        let m;
+        while ((m = pattern.exec(rawText)) !== null) {
+          blocks.push(m[1]);
+        }
+        return blocks;
+      }
+
+      function normalizeBlockToTextareaContent(block) {
+        if (!block) return "";
+        // 将字面量 "\n" 转换为真实换行
+        let text = block.replace(/\\n/g, "\n");
+        // 标准化换行
+        text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        // 拆分行，第一行为标题，其余为字段
+        const lines = text.split("\n").map((s) => s.trim());
+        const title = (lines[0] || "未命名列表").trim();
+        const rest = lines.slice(1).join("\n");
+        // 统一分隔：将分号变换为换行，去重空行
+        let fields = rest.replace(/[;；]+/g, "\n");
+        fields = fields
+          .split("\n")
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0)
+          .join("\n");
+        return { title, fields };
+      }
+
+      function renderParsedTablesFromResult() {
+        const resultDiv = document.getElementById("result");
+        const listContainer = document.getElementById("parsedTablesList");
+        if (!resultDiv || !listContainer) return;
+        const raw = resultDiv.innerText || resultDiv.textContent || "";
+        // 默认隐藏容器，只有检测到块或需要显示空态时才显示
+        listContainer.style.display = "none";
+
+        // 如果 result 是 JSON，尝试从对象中提取包含标记的文本
+        let candidateText = raw;
+        try {
+          const obj = JSON.parse(raw);
+          // 深度遍历，寻找包含标记的字符串
+          const stack = [obj];
+          while (stack.length) {
+            const cur = stack.pop();
+            if (
+              typeof cur === "string" &&
+              /【列表开始】[\s\S]*?【列表结束】/.test(cur)
+            ) {
+              candidateText = cur;
+              break;
+            } else if (Array.isArray(cur)) {
+              for (const v of cur) stack.push(v);
+            } else if (cur && typeof cur === "object") {
+              for (const k of Object.keys(cur)) stack.push(cur[k]);
+            }
+          }
+        } catch (e) {
+          // 非 JSON，直接使用 raw
+        }
+
+        const blocks = findTextBlocksWithMarkers(candidateText);
+        listContainer.innerHTML = "";
+
+        if (blocks.length === 0) {
+          // 运行期间不显示空提示并保持隐藏；运行结束后再显示空提示
+          if (typeof isWorkflowRunning !== "undefined" && isWorkflowRunning) {
+            listContainer.style.display = "none";
+            return;
+          }
+          const empty = document.createElement("div");
+          empty.style.color = "var(--muted-foreground, #666)";
+          empty.style.fontSize = "12px";
+          empty.textContent = "未检测到【列表开始】【列表结束】结构";
+          listContainer.appendChild(empty);
+          listContainer.style.display = "";
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        blocks.forEach((block, idx) => {
+          const { title, fields } = normalizeBlockToTextareaContent(block);
+
+          const item = document.createElement("div");
+          item.style.display = "flex";
+          item.style.alignItems = "center";
+          item.style.justifyContent = "space-between";
+          item.style.margin = "6px 0";
+          item.style.border = "1px solid var(--border, #e5e7eb)";
+          item.style.borderRadius = "8px";
+          item.style.background = "var(--background, #fff)";
+
+          const titleEl = document.createElement("div");
+          titleEl.textContent = title || `列表 ${idx + 1}`;
+          titleEl.style.color = "var(--foreground, #111)";
+          titleEl.style.fontWeight = "500";
+
+          const useBtn = document.createElement("button");
+          useBtn.className = "shadcn-button shadcn-button-secondary btn-size";
+          useBtn.textContent = "使用";
+          useBtn.style.marginLeft = "12px";
+          useBtn.onclick = () => {
+            const textarea = document.getElementById("componentTextarea");
+            if (!textarea) return;
+            textarea.value = fields;
+            // 派发 input 事件，兼容可能的监听
+            textarea.dispatchEvent(new Event("input", { bubbles: true }));
+          };
+
+          item.appendChild(titleEl);
+          item.appendChild(useBtn);
+          fragment.appendChild(item);
+        });
+
+        // 添加解析成功提示文案
+        const header = document.createElement("div");
+        header.textContent = "已解析出以下表格";
+        header.style.fontSize = "12px";
+        header.style.color = "var(--muted-foreground, #666)";
+        header.style.margin = "4px 0 8px";
+        listContainer.appendChild(header);
+
+        listContainer.appendChild(fragment);
+        listContainer.style.display = "";
+      }
+
+      // 监听 result 内容变化，自动解析
+      (function observeResultChanges() {
+        const resultDiv = document.getElementById("result");
+        if (!resultDiv) return;
+        const observer = new MutationObserver(() => {
+          try {
+            renderParsedTablesFromResult();
+          } catch (e) {
+            /* noop */
+          }
+        });
+        observer.observe(resultDiv, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      })();
+
+      // ===== 文本域占位提示：固定为分号或换行 =====
+      function updateTextareaPlaceholder() {
+        const textarea = document.getElementById("componentTextarea");
+        if (!textarea) return;
+        textarea.placeholder = "在此输入字段；用分号或换行分隔";
+      }
+
+      // ===== 面板切换逻辑（无折叠箭头）：点击“设置”显示设置面板，隐藏主面板；点击“关闭”恢复 =====
+      (function initPanelToggle() {
+        const mainPanel = document.getElementById("mainPanel");
+        const settingsPanel = document.getElementById("settingsPanel");
+        const closeBtn = document.getElementById("settingsClose");
+        const openBtn = document.getElementById("openSettings");
+        if (!mainPanel || !settingsPanel) return;
+        const showSettings = () => {
+          settingsPanel.style.display = "";
+          mainPanel.style.display = "none";
+        };
+        const hideSettings = () => {
+          settingsPanel.style.display = "none";
+          mainPanel.style.display = "";
+        };
+        if (openBtn) openBtn.addEventListener("click", showSettings);
+        if (closeBtn) closeBtn.addEventListener("click", hideSettings);
+      })();
       async function safeGet(key, defaultValue = "") {
         if (isLocalStorageAvailable()) {
           const v = localStorage.getItem(key);
@@ -263,13 +1214,30 @@
           : defaultValue;
       }
       function safeSet(key, value) {
+        console.log(`💾 尝试保存键值对: ${key}`, {
+          length: value?.length || 0,
+        });
+
         if (isLocalStorageAvailable()) {
           try {
             localStorage.setItem(key, value);
-          } catch (e) {}
+            console.log(`✅ localStorage 保存成功: ${key}`);
+          } catch (e) {
+            console.error(`❌ localStorage 保存失败: ${key}`, e);
+            // 降级到主线程存储
+            console.log("🔄 降级到主线程存储...");
+            storageSet({ [key]: value });
+          }
           return;
         }
-        storageSet([{ key, value }]);
+
+        try {
+          // 修正参数格式，storageSet期望的是一个对象而不是数组
+          storageSet({ [key]: value });
+          console.log(`✅ 主线程存储请求已发送: ${key}`);
+        } catch (e) {
+          console.error(`❌ 主线程存储失败: ${key}`, e);
+        }
       }
 
       function log(msg) {
@@ -281,101 +1249,30 @@
       const tokenInput = document.getElementById("token");
       const teamKeyInput = document.getElementById("teamKey");
       const autoLoadSwitch = document.getElementById("autoLoadSwitch");
-      const parseDelimiterSelect = document.getElementById(
-        "parseDelimiterSelect"
-      );
-      const customParseDelimiter = document.getElementById(
-        "customParseDelimiter"
-      );
-      const writeDelimiterSelect = document.getElementById(
-        "writeDelimiterSelect"
-      );
-      const customWriteDelimiter = document.getElementById(
-        "customWriteDelimiter"
-      );
+      // 分隔符选择与自定义输入已移除
       // 已移除“保留空项”选项
       const itemContainer = document.getElementById("itemContainer");
 
-      function updateSettingsVisibility() {
-        customParseDelimiter.style.display =
-          parseDelimiterSelect.value === "custom" ? "inline-block" : "none";
-        customWriteDelimiter.style.display =
-          writeDelimiterSelect.value === "custom" ? "inline-block" : "none";
-      }
+      // 分隔符设置可见性逻辑已移除
 
-      function saveSettings() {
-        const settings = {
-          parseDelimiter: parseDelimiterSelect.value,
-          customParse: customParseDelimiter.value,
-          writeDelimiter: writeDelimiterSelect.value,
-          customWrite: customWriteDelimiter.value,
-        };
-        safeSet(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
-      }
+      // 分隔符设置存储逻辑已移除
 
-      async function loadSettings() {
-        const raw = await safeGet(STORAGE_SETTINGS_KEY, "");
-        if (!raw) {
-          updateSettingsVisibility();
-          return;
-        }
-        try {
-          const s = JSON.parse(raw);
-          if (s.parseDelimiter) parseDelimiterSelect.value = s.parseDelimiter;
-          if (typeof s.customParse === "string")
-            customParseDelimiter.value = s.customParse;
-          if (s.writeDelimiter) writeDelimiterSelect.value = s.writeDelimiter;
-          if (typeof s.customWrite === "string")
-            customWriteDelimiter.value = s.customWrite;
-        } catch (e) {
-          console.warn("Failed to parse settings", e);
-        }
-        updateSettingsVisibility();
-      }
+      // 分隔符设置加载逻辑已移除
 
       function escapeRegExp(str) {
         return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       }
 
       function getParseTokens(text) {
-        let regex;
-        switch (parseDelimiterSelect.value) {
-          case "comma":
-            regex = /[\,\n]+/;
-            break;
-          case "dunhao":
-            regex = /[、\n]+/;
-            break;
-          case "semicolon":
-            regex = /[;\n]+/;
-            break;
-          case "pipe":
-            regex = /[\|\n]+/;
-            break;
-          case "custom":
-            regex = new RegExp(
-              "(" + escapeRegExp(customParseDelimiter.value || "\n") + ")+",
-              "g"
-            );
-            break;
-          default:
-            regex = /[\,\n]+/;
-        }
+        // 固定解析分隔符：分号（包含中文分号）或换行
+        const regex = /[;；\n]+/;
         const rawTokens = text.split(regex).map((t) => t.trim());
         return rawTokens.filter((t) => t.length > 0);
       }
 
       function getWriteDelimiter() {
-        switch (writeDelimiterSelect.value) {
-          case "newline":
-            return "\n";
-          case "comma":
-            return ",";
-          case "custom":
-            return customWriteDelimiter.value || "\n";
-          default:
-            return "\n";
-        }
+        // 写回分隔符固定为换行
+        return "\n";
       }
 
       function sendLoadComponents(token, key) {
@@ -410,40 +1307,276 @@
       tokenInput.addEventListener("input", () => {
         safeSet(STORAGE_TOKEN_KEY, tokenInput.value);
       });
-      teamKeyInput.addEventListener("input", () => {
+      teamKeyInput.addEventListener("change", () => {
         safeSet(STORAGE_TEAMKEY_KEY, teamKeyInput.value);
       });
 
+      function renderLibraryOptions(list) {
+        const menuEl = document.getElementById("libraryMenu");
+        if (!menuEl) return;
+        menuEl.innerHTML = "";
+        list.forEach((item) => {
+          const li = document.createElement("li");
+          li.setAttribute("data-key", item.key);
+          li.setAttribute("data-name", item.name || item.key);
+          li.style.padding = "8px 12px";
+          li.style.cursor = "pointer";
+          li.style.display = "flex";
+          li.style.alignItems = "center";
+          li.style.gap = "8px";
+          const left = document.createElement("span");
+          left.textContent = `${item.name}`;
+          left.style.flex = "1";
+          const del = document.createElement("button");
+          del.innerHTML = '<iconpark-icon name="close-small"></iconpark-icon>';
+          del.setAttribute("data-action", "delete");
+          del.setAttribute("data-key", item.key);
+          del.className =
+            "shadcn-button shadcn-button-ghost shadcn-button-sm icon-button";
+          del.style.padding = "0 6px";
+          li.appendChild(left);
+          li.appendChild(del);
+          menuEl.appendChild(li);
+        });
+        const addLi = document.createElement("li");
+        addLi.setAttribute("data-action", "add");
+        addLi.style.padding = "8px 12px";
+        addLi.style.cursor = "pointer";
+        addLi.style.borderTop = "1px solid hsl(var(--border))";
+        addLi.style.color = "hsl(var(--ring))";
+        addLi.textContent = "新增选项…";
+        menuEl.appendChild(addLi);
+      }
+
+      async function initLibraryOptions() {
+        const raw = await safeGet(STORAGE_LIBRARY_OPTIONS_KEY, "");
+        let stored = [];
+        try {
+          stored = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          stored = [];
+        }
+        const defaults = [
+          { name: "小九组件库", key: "QxrzU4jigzG5OO4SsxPwJT" },
+          { name: "TaaS组件库", key: "JknFO7OVAVAnWrkCjAFZg1" },
+          { name: "AI运营平台组件库", key: "scodnBKwhh8jBoPorOkf3X" },
+        ];
+        const map = new Map();
+        [...defaults, ...stored].forEach((it) => {
+          if (it && it.key)
+            map.set(it.key, { name: it.name || it.key, key: it.key });
+        });
+        libraryOptions = Array.from(map.values());
+        renderLibraryOptions(libraryOptions);
+        const hiddenKeyEl = document.getElementById("teamKey");
+        const displayEl = document.getElementById("teamKeyDisplay");
+        const lastItemRaw = await safeGet(STORAGE_LAST_LIBRARY_ITEM, "");
+        let lastItem = null;
+        try {
+          lastItem = lastItemRaw ? JSON.parse(lastItemRaw) : null;
+        } catch (e) {
+          lastItem = null;
+        }
+        if (lastItem && lastItem.key) {
+          if (hiddenKeyEl) hiddenKeyEl.value = lastItem.key;
+          if (displayEl)
+            displayEl.value = `${lastItem.name || lastItem.key} (${
+              lastItem.key
+            })`;
+          safeSet(STORAGE_TEAMKEY_KEY, lastItem.key);
+        } else if (libraryOptions.length > 0) {
+          const first = libraryOptions[0];
+          if (hiddenKeyEl) hiddenKeyEl.value = first.key;
+          if (displayEl) displayEl.value = `${first.name} (${first.key})`;
+          safeSet(STORAGE_TEAMKEY_KEY, first.key);
+        } else {
+          if (hiddenKeyEl) hiddenKeyEl.value = "";
+          if (displayEl) displayEl.value = "";
+        }
+        bindLibraryCombo();
+      }
+
+      function bindLibraryCombo() {
+        const menu = document.getElementById("libraryMenu");
+        const hiddenKeyEl = document.getElementById("teamKey");
+        const displayEl = document.getElementById("teamKeyDisplay");
+        if (!menu || !hiddenKeyEl || !displayEl) return;
+        const show = () => (menu.style.display = "block");
+        const hide = () => (menu.style.display = "none");
+        displayEl.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (menu.style.display === "block") hide();
+          else show();
+        });
+        displayEl.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") {
+            show();
+            e.preventDefault();
+          }
+        });
+        menu.addEventListener("click", async (e) => {
+          const btn = e.target.closest("[data-action]");
+          if (btn) {
+            const act = btn.getAttribute("data-action");
+            if (act === "delete") {
+              e.preventDefault();
+              e.stopPropagation();
+              const delKey = btn.getAttribute("data-key");
+              libraryOptions = libraryOptions.filter((x) => x.key !== delKey);
+              await safeSet(
+                STORAGE_LIBRARY_OPTIONS_KEY,
+                JSON.stringify(libraryOptions)
+              );
+              renderLibraryOptions(libraryOptions);
+              return;
+            }
+            if (act === "confirm" || act === "cancel") {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+          }
+          const li = e.target.closest("li");
+          if (!li) return;
+          if (li.getAttribute("data-mode") === "add") {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          const action = li.getAttribute("data-action");
+          if (action === "add") {
+            e.preventDefault();
+            e.stopPropagation();
+            li.innerHTML = "";
+            li.style.display = "flex";
+            li.style.alignItems = "center";
+            li.style.gap = "8px";
+            li.removeAttribute("data-action");
+            li.setAttribute("data-mode", "add");
+            const nameInput = document.createElement("input");
+            nameInput.placeholder = "名称";
+            nameInput.className = "shadcn-input add-name mb0";
+            nameInput.style.flex = "1";
+            const keyInput = document.createElement("input");
+            keyInput.placeholder = "Key";
+            keyInput.className = "shadcn-input add-key mb0";
+            keyInput.style.flex = "1";
+            const okBtn = document.createElement("button");
+            okBtn.innerHTML =
+              '<iconpark-icon name="check-small"></iconpark-icon>';
+            okBtn.setAttribute("data-action", "confirm");
+            okBtn.className =
+              "shadcn-button shadcn-button-secondary shadcn-button-sm icon-button";
+            const cancelBtn = document.createElement("button");
+
+            cancelBtn.innerHTML =
+              '<iconpark-icon name="close-small"></iconpark-icon>';
+            cancelBtn.setAttribute("data-action", "cancel");
+            cancelBtn.className =
+              "shadcn-button shadcn-button-ghost shadcn-button-sm icon-button";
+            li.appendChild(nameInput);
+            li.appendChild(keyInput);
+            li.appendChild(okBtn);
+            li.appendChild(cancelBtn);
+            show();
+            setTimeout(() => nameInput.focus(), 0);
+            nameInput.addEventListener("keydown", (evt) => {
+              if (evt.key === "Enter") okBtn.click();
+              if (evt.key === "Escape") cancelBtn.click();
+            });
+            keyInput.addEventListener("keydown", (evt) => {
+              if (evt.key === "Enter") okBtn.click();
+              if (evt.key === "Escape") cancelBtn.click();
+            });
+            const handleClick = async (evt) => {
+              const target = evt.target.closest("[data-action]");
+              if (!target) return;
+              const a = target.getAttribute("data-action");
+              if (a === "confirm") {
+                const name = nameInput.value.trim();
+                const key = keyInput.value.trim();
+                if (!name || !key) return;
+                const exists = libraryOptions.find((x) => x.key === key);
+                if (!exists) libraryOptions.push({ name, key });
+                else exists.name = name;
+                await safeSet(
+                  STORAGE_LIBRARY_OPTIONS_KEY,
+                  JSON.stringify(libraryOptions)
+                );
+                renderLibraryOptions(libraryOptions);
+                hiddenKeyEl.value = key;
+                displayEl.value = `${name} (${key})`;
+                await safeSet(STORAGE_TEAMKEY_KEY, key);
+                await safeSet(
+                  STORAGE_LAST_LIBRARY_ITEM,
+                  JSON.stringify({ name, key })
+                );
+                hiddenKeyEl.dispatchEvent(new Event("change"));
+                hide();
+                li.removeEventListener("click", handleClick);
+                li.removeAttribute("data-mode");
+              } else if (a === "cancel") {
+                renderLibraryOptions(libraryOptions);
+                show();
+                li.removeEventListener("click", handleClick);
+                li.removeAttribute("data-mode");
+              }
+            };
+            li.addEventListener("click", handleClick);
+            return;
+          }
+          const key = li.getAttribute("data-key");
+          const name = li.getAttribute("data-name");
+          hiddenKeyEl.value = key || "";
+          displayEl.value = name && key ? `${name} (${key})` : key || "";
+          await safeSet(STORAGE_TEAMKEY_KEY, hiddenKeyEl.value);
+          await safeSet(
+            STORAGE_LAST_LIBRARY_ITEM,
+            JSON.stringify({ name, key })
+          );
+          hiddenKeyEl.dispatchEvent(new Event("change"));
+          hide();
+        });
+        document.addEventListener("click", (e) => {
+          if (!menu.contains(e.target) && !displayEl.contains(e.target)) hide();
+        });
+      }
+
       // Button click: also persist then load
-      document.getElementById("load").onclick = function () {
-        const token = tokenInput.value.trim();
-        const key = teamKeyInput.value.trim();
-        safeSet(STORAGE_TOKEN_KEY, token);
-        safeSet(STORAGE_TEAMKEY_KEY, key);
-        sendLoadComponents(token, key);
-      };
+      const loadButton = document.getElementById("load");
+      if (loadButton) {
+        loadButton.onclick = function () {
+          const token = tokenInput.value.trim();
+          const key = teamKeyInput.value.trim();
+          safeSet(STORAGE_TOKEN_KEY, token);
+          safeSet(STORAGE_TEAMKEY_KEY, key);
+          sendLoadComponents(token, key);
+        };
+      } else {
+        console.warn("⚠️ 未找到load按钮元素");
+      }
 
       // Auto-load switch persistence
       autoLoadSwitch.addEventListener("change", () => {
         safeSet(STORAGE_AUTOLOAD_KEY, String(autoLoadSwitch.checked));
       });
 
-      // Settings persistence and UI behavior
-      parseDelimiterSelect.addEventListener("change", () => {
-        updateSettingsVisibility();
-        saveSettings();
-      });
-      writeDelimiterSelect.addEventListener("change", () => {
-        updateSettingsVisibility();
-        saveSettings();
-      });
-      customParseDelimiter.addEventListener("input", saveSettings);
-      customWriteDelimiter.addEventListener("input", saveSettings);
+      // 分隔符相关事件监听已移除
       // “保留空项”已移除，无需监听
 
       onmessage = function (event) {
         var msg = event.data.pluginMessage;
         if (!msg) return;
+
+        if (msg.type === "logReset") {
+          const el = document.getElementById("log");
+          if (el) {
+            el.innerHTML = "";
+            el.scrollTop = 0;
+          }
+          return;
+        }
 
         if (msg.type === "log") log("🟢 " + msg.message);
 
@@ -463,7 +1596,12 @@
             key: c.key,
           }));
           // 尝试恢复列表项（如果缓存中有）
+          console.log("📋 组件加载完成，尝试恢复缓存项");
           restoreListItemsIfAny();
+          try {
+            log(`✅ 组件已加载成功，共 ${components.length} 项`);
+          } catch (_) {}
+          // 使用主线程 figma.notify 进行提示（由 code.js 触发）
         }
 
         // 打印表头组件信息以便校验
@@ -485,41 +1623,191 @@
         }
       };
 
-      // 插入表头：根据当前文本或列表项生成 tokens，并发送到主线程（不清空文本）
-      document.getElementById("insertHeaders").addEventListener("click", () => {
-        const items = itemContainer.querySelectorAll(".component-item");
-        let tokens = [];
-        if (items.length > 0) {
-          items.forEach((item) => {
-            const input = item.querySelector("input");
-            const val = (input.value || "").trim();
-            if (val.length > 0) tokens.push(val);
-          });
-        } else {
+      // 行数输入框的下拉预设（同一个框内既可输入又可选择）
+      (function initRowCountCombo() {
+        const input = document.getElementById("rowCount");
+        const toggle = document.getElementById("rowCountToggle");
+        const menu = document.getElementById("rowCountMenu");
+        if (!input || !toggle || !menu) return;
+
+        const clamp = (val) => Math.min(30, Math.max(1, val));
+        const show = () => {
+          menu.style.display = "block";
+        };
+        const hide = () => {
+          menu.style.display = "none";
+        };
+
+        toggle.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (menu.style.display === "block") hide();
+          else show();
+        });
+
+        menu.addEventListener("click", (e) => {
+          const li = e.target.closest("li[data-value]");
+          if (!li) return;
+          const val = parseInt(li.dataset.value, 10);
+          if (!isNaN(val)) input.value = clamp(val);
+          hide();
+        });
+
+        // 键盘支持：按下下箭头打开菜单
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") {
+            show();
+            e.preventDefault();
+          }
+        });
+
+        // 点击页面其它地方关闭菜单
+        document.addEventListener("click", (e) => {
+          if (
+            !menu.contains(e.target) &&
+            !toggle.contains(e.target) &&
+            !input.contains(e.target)
+          ) {
+            hide();
+          }
+        });
+      })();
+
+      // 全局变量，用于在视图切换时保存用户选择的组件
+      let selectedOptions = [];
+
+      // 生成完整表格：一次性生成表头组件、表体组件和组合表格
+      document
+        .getElementById("generateAll")
+        .addEventListener("click", function () {
+          // 确保文本域失焦，以确保内容已更新
+          const textarea = document.getElementById("componentTextarea");
+          if (textarea) {
+            textarea.blur();
+          }
+
+          // 检查是否开启了Toggle Item View
+          const isToggleViewOn = document.getElementById("viewSwitch").checked;
+
+          // 在列表视图模式下，直接从当前列表项读取排序后的tokens；否则使用文本域解析
           const text = document.getElementById("componentTextarea").value || "";
-          tokens = getParseTokens(text);
-        }
-        if (!tokens || tokens.length === 0) {
-          log("⚠️ 无可用表头内容");
-          return;
-        }
-        parent.postMessage(
-          { pluginMessage: { type: "insertHeaderComponents", tokens } },
-          "*"
-        );
-      });
+          let tokens = [];
+          if (isToggleViewOn) {
+            const items = document.querySelectorAll(".component-item");
+            tokens = Array.from(items)
+              .map((item) => {
+                const input = item.querySelector("input");
+                const val =
+                  input && input.value ? String(input.value).trim() : "";
+                return val;
+              })
+              .filter((v) => v.length > 0);
+          } else {
+            tokens = getParseTokens(text);
+          }
+
+          if (!tokens || tokens.length === 0) {
+            log("⚠️ 无可用表格内容");
+            return;
+          }
+
+          // 获取表体行数
+          const rowCountInput = document.getElementById("rowCount");
+          let rowCount = parseInt(rowCountInput.value, 10);
+
+          // 验证行数
+          if (isNaN(rowCount) || rowCount < 1) {
+            rowCount = 20; // 默认值
+            rowCountInput.value = rowCount;
+          } else if (rowCount > 30) {
+            rowCount = 30; // 最大值
+            rowCountInput.value = rowCount;
+          }
+          if (isToggleViewOn) {
+            // 列表视图：确保selectedOptions与tokens数组一一对应
+            const items = document.querySelectorAll(".component-item");
+            selectedOptions = [];
+            // 直接按照items的顺序构建selectedOptions，确保与tokens数组长度一致
+            Array.from(items).forEach((item) => {
+              const select = item.querySelector("select");
+              selectedOptions.push(select ? select.value : null);
+            });
+
+            // 确保selectedOptions长度与tokens一致，多余项截断，不足项补null
+            if (selectedOptions.length > tokens.length) {
+              selectedOptions = selectedOptions.slice(0, tokens.length);
+            } else if (selectedOptions.length < tokens.length) {
+              while (selectedOptions.length < tokens.length) {
+                selectedOptions.push(null);
+              }
+            }
+          } else {
+            // 非列表视图模式下，优先使用用户选择，无用户选择时应用默认规则
+            const newSelectedOptions = tokens.map((tok, index) => {
+              // 如果已经有用户选择的组件，优先使用
+              if (selectedOptions && selectedOptions[index]) {
+                return selectedOptions[index];
+              }
+
+              // 否则应用默认规则
+              const v = String(tok || "").trim();
+              if (v.includes("操作")) {
+                const actionOpt = componentOptions.find(
+                  (opt) => opt.name.toLowerCase() === "action"
+                );
+                return actionOpt ? actionOpt.name : null;
+              }
+              if (v.includes("状态")) {
+                const tagOpt = componentOptions.find(
+                  (opt) => opt.name.toLowerCase() === "tag"
+                );
+                return tagOpt ? tagOpt.name : null;
+              }
+              const textOpt = componentOptions.find(
+                (opt) => opt.name.toLowerCase() === "text"
+              );
+              return textOpt ? textOpt.name : null;
+            });
+
+            // 确保selectedOptions数组长度与tokens一致
+            selectedOptions = newSelectedOptions;
+          }
+
+          // 发送一次性生成所有组件的消息
+          parent.postMessage(
+            {
+              pluginMessage: {
+                type: "generateAllComponents",
+                tokens: tokens,
+                rowCount: rowCount,
+                isToggleViewOn: isToggleViewOn,
+                selectedOptions: selectedOptions,
+              },
+            },
+            "*"
+          );
+        });
 
       document.getElementById("viewSwitch").onchange = function () {
         const isChecked = this.checked;
         const textarea = document.getElementById("componentTextarea");
         const itemList = document.getElementById("itemList");
 
+        console.log(`🔄 视图切换: ${isChecked ? "列表视图" : "文本视图"}`);
+
         if (isChecked) {
           // 保存当前内容，切换到列表视图并按逗号/换行分离填入输入框
           originalTextareaContent = textarea.value;
           textarea.style.display = "none";
           itemList.style.display = "block";
-          fillInputsFromTextareaTokens();
+
+          // 如果文本域为空，直接重置到默认状态
+          if (!textarea.value.trim()) {
+            console.log("🔄 切换到列表视图但文本域为空，重置到默认状态");
+            resetListToDefault();
+          } else {
+            fillInputsFromTextareaTokens();
+          }
         } else {
           // 关闭时根据当前输入框的顺序与数量更新 textarea 内容
           textarea.style.display = "block";
@@ -528,18 +1816,39 @@
         }
       };
 
-      document.getElementById("addItem").onclick = function () {
-        createItem();
-      };
-
+      // 添加文本域内容变化监听器，当文本域内容改变时，自动更新列表视图（如果处于列表视图模式）
       document
-        .getElementById("itemContainer")
-        .addEventListener("click", function (e) {
-          if (e.target && e.target.classList.contains("delete-btn")) {
+        .getElementById("componentTextarea")
+        .addEventListener("input", function () {
+          if (document.getElementById("viewSwitch").checked) {
+            fillInputsFromTextareaTokens();
+          }
+        });
+
+      const addItemButton = document.getElementById("addItem");
+      if (addItemButton) {
+        addItemButton.onclick = function () {
+          createItem();
+        };
+      } else {
+        console.warn("⚠️ 未找到addItem按钮元素");
+      }
+
+      const itemContainerEl = document.getElementById("itemContainer");
+      if (itemContainerEl) {
+        itemContainerEl.addEventListener("click", function (e) {
+          if (
+            e.target &&
+            (e.target.classList.contains("delete-btn") ||
+              e.target.classList.contains("shadcn-button"))
+          ) {
             e.target.parentElement.remove();
             if (typeof persistListItems === "function") persistListItems();
           }
         });
+      } else {
+        console.warn("⚠️ 未找到itemContainer元素");
+      }
 
       function parseTextareaAndRenderItems() {
         const text = document.getElementById("componentTextarea").value;
@@ -555,28 +1864,91 @@
           }
         });
         persistListItems();
+        // 确保列表视图初始化或填充后也更新selectedOptions变量
+        updateSelectedOptionsFromList();
       }
 
-      // 根据逗号和换行分割文本，并按顺序填充到输入框
+      // 根据分号或换行分割文本，并按顺序填充到输入框（与解析设置一致）
       function fillInputsFromTextareaTokens() {
         const text = document.getElementById("componentTextarea").value || "";
-        const tokens = text
-          .split(/[,\n]+/)
-          .map((t) => t.trim())
-          .filter((t) => t.length > 0);
+        const tokens = getParseTokens(text);
 
         const itemContainer = document.getElementById("itemContainer");
         const items = itemContainer.querySelectorAll(".component-item");
-
-        // 若现有项目不够，创建新的项目以承载所有token
         for (let i = items.length; i < tokens.length; i++) {
           createItem("", "");
         }
 
+        let currentItems = itemContainer.querySelectorAll(".component-item");
+        while (currentItems.length > tokens.length) {
+          itemContainer.removeChild(currentItems[currentItems.length - 1]);
+          currentItems = itemContainer.querySelectorAll(".component-item");
+        }
+
         const updatedItems = itemContainer.querySelectorAll(".component-item");
         tokens.forEach((token, idx) => {
-          const input = updatedItems[idx].querySelector("input");
-          input.value = token;
+          const item = updatedItems[idx];
+          const input = item.querySelector("input");
+          const select = item.querySelector("select");
+          if (input) input.value = token;
+
+          if (select) {
+            const userSel =
+              selectedOptions && selectedOptions[idx]
+                ? selectedOptions[idx]
+                : null;
+            if (userSel) {
+              const arr = Array.from(select.options);
+              const iSel = arr.findIndex(
+                (o) => String(o.value) === String(userSel)
+              );
+              if (iSel >= 0) select.selectedIndex = iSel;
+              return;
+            }
+            const v = String(token || "").trim();
+            const leftLabel = (() => {
+              const colonSplit = v.split(/[:：]/);
+              if (colonSplit.length >= 2) return colonSplit[0].trim();
+              const parenMatch = v.match(/^\s*(.*?)\s*\(.*\)\s*$/);
+              if (parenMatch) return (parenMatch[1] || "").trim();
+              return v;
+            })();
+            const optionsArr = Array.from(select.options);
+            let idxToSelect = -1;
+            const bracketRegex = /(【([^】]+)】)|(\[([^\]]+)\])/g;
+            let cnt = 0;
+            let m;
+            while ((m = bracketRegex.exec(v)) !== null) cnt++;
+            if (cnt > 0) {
+              idxToSelect = optionsArr.findIndex(
+                (opt) =>
+                  /数量\s*=\s*\d+/.test(opt.value) &&
+                  Number(opt.value.match(/数量\s*=\s*(\d+)/)?.[1]) === cnt
+              );
+              if (cnt > 3) {
+                const plusIdx = optionsArr.findIndex((opt) =>
+                  /数量\s*=\s*3\+/.test(opt.value)
+                );
+                if (plusIdx >= 0) idxToSelect = plusIdx;
+              }
+            }
+            if (idxToSelect < 0) {
+              if (leftLabel.includes("操作")) {
+                idxToSelect = optionsArr.findIndex(
+                  (opt) => opt.value.toLowerCase() === "action"
+                );
+              } else if (leftLabel.includes("状态")) {
+                idxToSelect = optionsArr.findIndex(
+                  (opt) => opt.value.toLowerCase() === "tag"
+                );
+              } else {
+                idxToSelect = optionsArr.findIndex(
+                  (opt) => opt.value.toLowerCase() === "text"
+                );
+              }
+            }
+            select.selectedIndex = idxToSelect >= 0 ? idxToSelect : 0;
+          }
         });
       }
 
@@ -595,55 +1967,229 @@
         document.getElementById("componentTextarea").value = text;
       }
 
-      function createItem(name = "", value = "") {
-        const itemContainer = document.getElementById("itemContainer");
+      // 重写createItem函数，确保参数正确传递
+      function createItem(name = "", value = "", _autoAppend = true) {
+        // 强制使用传入的参数值，避免任何默认值覆盖
+        const autoAppend = arguments.length > 2 ? _autoAppend : true;
+        console.log("📝 创建列表项:", {
+          name,
+          value,
+          autoAppend,
+          argsLength: arguments.length,
+        });
+        // 创建新的item元素
         const itemDiv = document.createElement("div");
         itemDiv.className = "component-item";
+        itemDiv.setAttribute("data-created-at", Date.now().toString()); // 添加时间戳便于调试
 
         const select = document.createElement("select");
+        select.className = "shadcn-select";
         componentOptions.forEach((opt) => {
           const option = document.createElement("option");
           option.value = opt.name;
           option.textContent = opt.name;
-          // 先按传入的名称标记
-          if (opt.name === name) option.selected = true;
           select.appendChild(option);
         });
-        // 若未指定名称或未匹配到，则默认选中第 6 项（索引 5）
-        const matchedIndex = componentOptions.findIndex(
-          (opt) => opt.name === name
-        );
-        if (matchedIndex >= 0) {
-          select.selectedIndex = matchedIndex;
-        } else if (select.options.length > 0) {
-          select.selectedIndex = Math.min(5, select.options.length - 1);
+
+        if (select.options.length > 0) {
+          // 重置所有选项的selected状态
+          for (let i = 0; i < select.options.length; i++) {
+            select.options[i].selected = false;
+          }
+
+          // 强制选中text选项，优先完全匹配"text"，其次是包含"text"
+          let textOptionFound = false;
+          for (let i = 0; i < select.options.length; i++) {
+            const optionValue = select.options[i].value.toLowerCase();
+            if (optionValue === "text") {
+              select.selectedIndex = i;
+              textOptionFound = true;
+              break;
+            }
+          }
+
+          // 如果没有完全匹配，尝试包含"text"的选项
+          if (!textOptionFound) {
+            for (let i = 0; i < select.options.length; i++) {
+              const optionValue = select.options[i].value.toLowerCase();
+              if (optionValue.includes("text")) {
+                select.selectedIndex = i;
+                textOptionFound = true;
+                break;
+              }
+            }
+          }
+
+          // 如果仍然没有找到，默认选中第一个选项
+          if (!textOptionFound) {
+            select.selectedIndex = 0;
+          }
+
+          console.log("📝 选项选择结果:", {
+            selectedIndex: select.selectedIndex,
+            selectedValue: select.options[select.selectedIndex]?.value,
+          });
         }
 
         const input = document.createElement("input");
         input.type = "text";
         input.value = value;
+        input.className = "shadcn-input";
 
         const deleteBtn = document.createElement("button");
-        deleteBtn.textContent = "Delete";
-        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "-";
+        deleteBtn.className =
+          "shadcn-button shadcn-button-destructive shadcn-button-sm";
 
-        // 交换左右顺序：先输入框，再选择框，最后删除按钮
-        itemDiv.appendChild(select);
+        // 添加Add item按钮
+        const addBtn = document.createElement("button");
+        addBtn.textContent = "+";
+        addBtn.className =
+          "shadcn-button shadcn-button-secondary shadcn-button-sm add-btn";
+
+        // 使用事件委托或确保只添加一次监听器
+        if (!addBtn.hasAttribute("data-listener-added")) {
+          addBtn.setAttribute("data-listener-added", "true");
+
+          // 点击Add item按钮时，在当前项下方插入新项
+          addBtn.addEventListener("click", function (event) {
+            event.stopPropagation(); // 阻止事件冒泡
+            event.preventDefault(); // 阻止默认行为
+            console.log("🔍 开始处理Add item点击");
+            const currentItem = this.closest(".component-item");
+            console.log("🔍 currentItem:", currentItem);
+
+            if (currentItem) {
+              console.log("🔍 currentItem.id:", currentItem.id);
+              console.log(
+                "🔍 currentItem在DOM中的位置:",
+                currentItem.previousSibling,
+                "->",
+                currentItem,
+                "->",
+                currentItem.nextSibling
+              );
+
+              // 创建新的项目，不自动添加到容器中，因为我们会手动插入到特定位置
+              console.log("🔍 调用createItem，autoAppend=false");
+              const newItem = createItem("", "", false);
+              newItem.setAttribute("data-manual-insert", "true"); // 标记为手动插入
+              console.log("🔍 newItem创建结果:", newItem);
+
+              // 确保newItem是一个有效的DOM节点且没有被添加到DOM中
+              if (newItem && newItem instanceof Node && !newItem.parentNode) {
+                console.log(
+                  "🔍 newItem是有效的DOM节点且未插入DOM，开始手动插入"
+                );
+
+                // 确保currentItem的父节点存在
+                if (currentItem.parentNode) {
+                  console.log("🔍 父节点:", currentItem.parentNode);
+                  console.log(
+                    "🔍 插入位置(下一个兄弟节点):",
+                    currentItem.nextSibling
+                  );
+
+                  // 先从DOM中移除newItem（如果已存在）
+                  if (newItem.parentNode) {
+                    console.log("🔍 newItem已存在于DOM中，先移除");
+                    newItem.parentNode.removeChild(newItem);
+                  }
+
+                  // 直接在当前项后面插入新项
+                  const result = currentItem.parentNode.insertBefore(
+                    newItem,
+                    currentItem.nextSibling
+                  );
+                  console.log("🔍 插入结果:", result);
+                  console.log(
+                    "🔍 插入后的位置关系:",
+                    currentItem,
+                    "->",
+                    currentItem.nextSibling
+                  );
+                } else {
+                  console.log("🔍 currentItem没有父节点!");
+                }
+              } else if (newItem && newItem.parentNode) {
+                console.log("🔍 newItem已经有父节点:", newItem.parentNode);
+              }
+            } else {
+              console.log("🔍 未找到currentItem！");
+            }
+
+            // 更新文本域和持久化
+            updateTextareaWithInputTokens();
+            persistListItems();
+          });
+        }
+
+        // 为delete按钮添加事件监听器
+        deleteBtn.addEventListener("click", function () {
+          if (this.parentNode) {
+            this.parentNode.remove();
+            updateTextareaWithInputTokens();
+            persistListItems();
+          }
+        });
+
+        // 添加输入框和选择框变化监听器
+        input.addEventListener("input", updateTextareaWithInputTokens);
+        select.addEventListener("change", function () {
+          updateTextareaWithInputTokens();
+          // 实时更新selectedOptions变量
+          updateSelectedOptionsFromList();
+        });
+
+        // 组装项目：输入框、选择框、Add按钮、删除按钮
         itemDiv.appendChild(input);
+        itemDiv.appendChild(select);
+        itemDiv.appendChild(addBtn);
         itemDiv.appendChild(deleteBtn);
-        itemContainer.appendChild(itemDiv);
+
+        // 只在autoAppend为true时自动添加到容器中
+        const itemContainer = document.getElementById("itemContainer");
+        console.log("📝 autoAppend检查:", {
+          autoAppend,
+          hasItemContainer: !!itemContainer,
+          hasParent: !!itemDiv.parentNode,
+        });
+
+        // 严格控制自动添加逻辑
+        if (autoAppend && itemContainer && !itemDiv.parentNode) {
+          console.log("📝 执行自动添加到容器中!");
+          // 使用insertBefore代替appendChild，确保插入到末尾但可追踪
+          itemContainer.insertBefore(itemDiv, null);
+          console.log("📝 自动添加完成，item的父节点:", itemDiv.parentNode);
+        } else {
+          console.log("📝 跳过自动添加，当前状态:", {
+            autoAppend,
+            hasItemContainer: !!itemContainer,
+            hasParent: !!itemDiv.parentNode,
+          });
+        }
+
+        // 确保函数返回创建的itemDiv元素
+        return itemDiv;
       }
 
-      // 将当前输入框的值按顺序写回 textarea，以换行分隔
-      function updateTextareaWithInputTokens() {
+      // 已在上方定义updateTextareaWithInputTokens函数，移除重复定义
+
+      // 从列表视图实时更新selectedOptions变量
+      function updateSelectedOptionsFromList() {
         const items = document.querySelectorAll(".component-item");
-        const tokens = [];
-        items.forEach((item) => {
-          const input = item.querySelector("input");
-          const val = (input.value || "").trim();
-          if (val.length > 0) tokens.push(val);
+        const newSelections = [];
+
+        items.forEach((item, index) => {
+          const select = item.querySelector("select");
+          if (select) {
+            newSelections[index] = select.value;
+          }
         });
-        document.getElementById("componentTextarea").value = tokens.join("\n");
+
+        // 更新全局selectedOptions变量
+        selectedOptions = newSelections;
+        console.log("🔄 selectedOptions已更新:", selectedOptions);
       }
 
       // ===== 覆盖与增强：分隔符、保留空项、拖拽排序、批量操作、模糊匹配 =====
@@ -652,15 +2198,148 @@
         const text = document.getElementById("componentTextarea").value || "";
         const tokens = getParseTokens(text);
 
+        console.log(
+          `📝 文本域内容变化: "${text}", 解析到 ${tokens.length} 个tokens`
+        );
+
+        if (Array.isArray(tokens) && tokens.length === 0) {
+          console.log("📝 文本域为空，重置列表到默认状态");
+          resetListToDefault();
+          return;
+        }
+
+        const itemContainer = document.getElementById("itemContainer");
         const items = itemContainer.querySelectorAll(".component-item");
+        const oldItemCount = items.length;
+
         for (let i = items.length; i < tokens.length; i++) {
           createItem("", "");
+
+          const newItems = itemContainer.querySelectorAll(".component-item");
+          const lastCreatedItem = newItems[newItems.length - 1];
+          const select = lastCreatedItem.querySelector("select");
+
+          if (select && select.options.length > 0) {
+            for (let j = 0; j < select.options.length; j++) {
+              select.options[j].selected = false;
+            }
+
+            const token = tokens[i] || "";
+            const v = String(token).trim();
+            const leftLabel = (() => {
+              const colonSplit = v.split(/[:：]/);
+              if (colonSplit.length >= 2) return colonSplit[0].trim();
+              const parenMatch = v.match(/^\s*(.*?)\s*\(.*\)\s*$/);
+              if (parenMatch) return (parenMatch[1] || "").trim();
+              return v;
+            })();
+
+            const optionsArr = Array.from(select.options);
+            let idxToSelect = -1;
+            if (leftLabel.includes("操作")) {
+              idxToSelect = optionsArr.findIndex(
+                (opt) => opt.value.toLowerCase() === "action"
+              );
+            } else if (leftLabel.includes("状态")) {
+              idxToSelect = optionsArr.findIndex(
+                (opt) => opt.value.toLowerCase() === "tag"
+              );
+            } else {
+              idxToSelect = optionsArr.findIndex(
+                (opt) => opt.value.toLowerCase() === "text"
+              );
+            }
+
+            if (idxToSelect >= 0) {
+              select.selectedIndex = idxToSelect;
+            } else {
+              select.selectedIndex = 0;
+            }
+          }
         }
+
+        let currentItems = itemContainer.querySelectorAll(".component-item");
+        while (currentItems.length > tokens.length) {
+          itemContainer.removeChild(currentItems[currentItems.length - 1]);
+          currentItems = itemContainer.querySelectorAll(".component-item");
+        }
+
         const updatedItems = itemContainer.querySelectorAll(".component-item");
         tokens.forEach((token, idx) => {
-          const input = updatedItems[idx].querySelector("input");
-          input.value = token;
+          const item = updatedItems[idx];
+          const input = item.querySelector("input");
+          const select = item.querySelector("select");
+          if (input) input.value = token;
+
+          if (select) {
+            const userSel =
+              selectedOptions && selectedOptions[idx]
+                ? selectedOptions[idx]
+                : null;
+            if (userSel) {
+              const arr = Array.from(select.options);
+              const iSel = arr.findIndex(
+                (o) => String(o.value) === String(userSel)
+              );
+              if (iSel >= 0) {
+                select.selectedIndex = iSel;
+                return;
+              }
+            }
+            const v = String(token || "").trim();
+            const leftLabel = (() => {
+              const colonSplit = v.split(/[:：]/);
+              if (colonSplit.length >= 2) return colonSplit[0].trim();
+              const parenMatch = v.match(/^\s*(.*?)\s*\(.*\)\s*$/);
+              if (parenMatch) return (parenMatch[1] || "").trim();
+              return v;
+            })();
+            const optionsArr = Array.from(select.options);
+            let hasQuantityRuleApplied = false;
+
+            const bracketRegex = /(【([^】]+)】)|(\[([^\]]+)\])/g;
+            let cnt = 0;
+            let match;
+            while ((match = bracketRegex.exec(v)) !== null) cnt++;
+            if (cnt > 0) {
+              let idxRule = optionsArr.findIndex(
+                (opt) =>
+                  /数量\s*=\s*\d+/.test(opt.value) &&
+                  Number(opt.value.match(/数量\s*=\s*(\d+)/)?.[1]) === cnt
+              );
+              if (cnt > 3) {
+                const plusIdx = optionsArr.findIndex((opt) =>
+                  /数量\s*=\s*3\+/.test(opt.value)
+                );
+                if (plusIdx >= 0) idxRule = plusIdx;
+              }
+              if (idxRule >= 0) {
+                select.selectedIndex = idxRule;
+                hasQuantityRuleApplied = true;
+              }
+            }
+
+            if (!hasQuantityRuleApplied) {
+              if (leftLabel.includes("操作")) {
+                const actionIdx = optionsArr.findIndex(
+                  (opt) => opt.value.toLowerCase() === "action"
+                );
+                if (actionIdx >= 0) select.selectedIndex = actionIdx;
+              } else if (leftLabel.includes("状态")) {
+                const tagIdx = optionsArr.findIndex(
+                  (opt) => opt.value.toLowerCase() === "tag"
+                );
+                if (tagIdx >= 0) select.selectedIndex = tagIdx;
+              } else {
+                const textIdx = optionsArr.findIndex(
+                  (opt) => opt.value.toLowerCase() === "text"
+                );
+                if (textIdx >= 0) select.selectedIndex = textIdx;
+              }
+            }
+          }
         });
+
         persistListItems();
       }
 
@@ -670,28 +2349,31 @@
         const tokens = [];
         items.forEach((item) => {
           const input = item.querySelector("input");
-          const val = (input.value || "").trim();
-          if (val.length > 0) tokens.push(val);
+          // 添加null检查，防止input为null时访问value属性
+          if (input) {
+            const val = (input.value || "").trim();
+            if (val.length > 0) tokens.push(val);
+          }
         });
-        document.getElementById("componentTextarea").value = tokens.join(
-          getWriteDelimiter()
-        );
+        const textarea = document.getElementById("componentTextarea");
+        if (textarea) {
+          textarea.value = tokens.join(getWriteDelimiter());
+        }
         persistListItems();
       }
 
-      // 包装原 createItem，添加选择复选框、拖拽、模糊匹配默认选择、事件持久化
+      // 包装原 createItem，添加拖拽、模糊匹配默认选择、事件持久化
       const originalCreateItem = createItem;
-      let lastSelectedName = "";
-      createItem = function (name = "", value = "") {
-        originalCreateItem(name, value);
-        const itemDiv = itemContainer.lastElementChild;
-        if (!itemDiv) return;
+      createItem = function (name = "", value = "", autoAppend = true) {
+        // 传递所有参数并获取真实创建的节点，支持不自动追加
+        const itemDiv = originalCreateItem(name, value, autoAppend);
+        if (!itemDiv) return itemDiv;
         // 添加选择复选框（插入到删除按钮前）
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.className = "select-checkbox";
-        const deleteBtn = itemDiv.querySelector(".delete-btn");
-        itemDiv.insertBefore(checkbox, deleteBtn);
+        // const checkbox = document.createElement("input");
+        // checkbox.type = "checkbox";
+        // checkbox.className = "select-checkbox";
+        // const deleteBtn = itemDiv.querySelector(".delete-btn");
+        // itemDiv.insertBefore(checkbox, deleteBtn);
 
         // 拖拽排序
         itemDiv.draggable = true;
@@ -722,37 +2404,100 @@
         // 模糊匹配默认选择与事件持久化
         const select = itemDiv.querySelector("select");
         const input = itemDiv.querySelector("input[type=text]");
+        // 根据输入内容应用选择规则："操作"->action；包含"状态"->tag
+        function applySelectionRule(sel, inputVal) {
+          if (!sel) return;
+          const v = String(inputVal || "").trim();
+          // 优先：根据【】或[]内元素数量匹配组件名中的“数量=n”或“数量=3+”
+          const bracketRegex = /(【([^】]+)】)|(\[([^\]]+)\])/g;
+          let count = 0;
+          while (bracketRegex.exec(v)) count++;
+          if (count > 0) {
+            const opts = Array.from(sel.options);
+            // 先尝试匹配精确数量
+            let idx = opts.findIndex(
+              (opt) =>
+                /数量\s*=\s*\d+/.test(opt.value) &&
+                Number(opt.value.match(/数量\s*=\s*(\d+)/)?.[1]) === count
+            );
+            // 若超过3且存在“数量=3+”则优先选择
+            if (count > 3) {
+              const plusIdx = opts.findIndex((opt) =>
+                /数量\s*=\s*3\+/.test(opt.value)
+              );
+              if (plusIdx >= 0) idx = plusIdx;
+            }
+            if (idx >= 0) {
+              sel.selectedIndex = idx;
+              return; // 已匹配数量规则则不再尝试其他规则
+            }
+          }
+          const findIndexByName = (name) => {
+            const opts = Array.from(sel.options);
+            return opts.findIndex(
+              (opt) => opt.value.toLowerCase() === String(name).toLowerCase()
+            );
+          };
+          if (v === "操作") {
+            const idx = findIndexByName("action");
+            if (idx >= 0) sel.selectedIndex = idx;
+          } else if (v.includes("状态")) {
+            const idx = findIndexByName("tag");
+            if (idx >= 0) sel.selectedIndex = idx;
+          }
+        }
         if (select) {
-          const matchedIndex = componentOptions.findIndex(
-            (opt) => opt.name === name
+          const hasExplicitName = !!(name && String(name).trim().length > 0);
+          const hasInputVal = !!(
+            input &&
+            input.value &&
+            String(input.value).trim().length > 0
           );
-          const fuzzyIndex =
-            input && input.value
-              ? componentOptions.findIndex((opt) =>
-                  opt.name
-                    .toLowerCase()
-                    .includes(String(input.value).toLowerCase())
-                )
-              : -1;
-          const lastIndex = lastSelectedName
-            ? componentOptions.findIndex((opt) => opt.name === lastSelectedName)
+          const matchedIndex = hasExplicitName
+            ? componentOptions.findIndex((opt) => opt.name === name)
             : -1;
+          const fuzzyIndex = hasInputVal
+            ? componentOptions.findIndex((opt) =>
+                opt.name
+                  .toLowerCase()
+                  .includes(String(input.value).toLowerCase())
+              )
+            : -1;
+
           if (matchedIndex >= 0) {
             select.selectedIndex = matchedIndex;
           } else if (fuzzyIndex >= 0) {
             select.selectedIndex = fuzzyIndex;
-          } else if (lastIndex >= 0) {
-            select.selectedIndex = lastIndex;
-          } else if (select.options.length > 0) {
-            select.selectedIndex = Math.min(5, select.options.length - 1);
+          } else {
+            // 保留原始 createItem 的默认选择（通常为 'text'）；
+            // 若未设置则明确选择包含 'text' 的选项，否则选中第一个
+            const currentSelected =
+              select.options[select.selectedIndex]?.value || "";
+            if (!currentSelected) {
+              const optionsArr = Array.from(select.options);
+              const textIdx = optionsArr.findIndex(
+                (opt) => opt.value.toLowerCase() === "text"
+              );
+              select.selectedIndex = textIdx >= 0 ? textIdx : 0;
+            }
           }
 
+          // 应用中文关键字与数量规则覆盖默认选择
+          applySelectionRule(select, input ? input.value : "");
+
           select.addEventListener("change", () => {
-            lastSelectedName = select.value;
             persistListItems();
           });
         }
-        if (input) input.addEventListener("input", () => persistListItems());
+        if (input)
+          input.addEventListener("input", () => {
+            applySelectionRule(select, input.value);
+            persistListItems();
+            updateTextareaWithInputTokens();
+          });
+
+        // 返回创建的节点，供调用方（如在当前项下插入）使用
+        return itemDiv;
       };
 
       // 批量操作工具栏
@@ -792,38 +2537,387 @@
         persistListItems();
       });
 
-      // 列表项缓存与恢复
-      function persistListItems() {
+      // 添加缓存清理按钮事件
+      document
+        .getElementById("clearCache")
+        .addEventListener("click", async () => {
+          if (!confirm("确定要清除所有缓存数据吗？此操作不可撤销。")) return;
+          try {
+            await Promise.all([
+              safeSet(STORAGE_TOKEN_KEY, ""),
+              safeSet(STORAGE_TEAMKEY_KEY, ""),
+              safeSet(STORAGE_AUTOLOAD_KEY, ""),
+              safeSet(STORAGE_SETTINGS_KEY, ""),
+              safeSet(STORAGE_LIST_ITEMS_KEY, ""),
+              safeSet(STORAGE_THEME_KEY, ""),
+              safeSet("tablePluginLastLibraryItem", ""),
+            ]);
+
+            const hiddenKeyEl = document.getElementById("teamKey");
+            const displayEl = document.getElementById("teamKeyDisplay");
+            const autoSwitch = document.getElementById("autoLoadSwitch");
+            const viewSwitch = document.getElementById("viewSwitch");
+            const itemList = document.getElementById("itemList");
+            const textarea = document.getElementById("componentTextarea");
+            const itemContainer = document.getElementById("itemContainer");
+
+            if (autoSwitch) autoSwitch.checked = false;
+            if (viewSwitch) viewSwitch.checked = false;
+            if (itemList) itemList.style.display = "none";
+            if (textarea) {
+              textarea.style.display = "block";
+              textarea.value = "";
+            }
+            if (itemContainer) itemContainer.innerHTML = "";
+
+            await initLibraryOptions();
+
+            alert("缓存已成功清除！");
+          } catch (error) {
+            console.error("❌ 清除缓存失败:", error);
+            alert("清除缓存失败，请重试。");
+          }
+        });
+
+      // 防抖函数
+      function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+
+      // 列表项缓存与恢复 - 原始函数
+      function _persistListItems() {
+        // 优化缓存数据格式 - 只保留必要字段
         const items = Array.from(
           itemContainer.querySelectorAll(".component-item")
         ).map((item) => {
           const select = item.querySelector("select");
           const input = item.querySelector("input[type=text]");
+          // 简化数据结构，使用简短键名减少JSON大小
           return {
-            name: select ? select.value : "",
-            value: input ? input.value : "",
+            n: select ? select.value : "", // name
+            v: input ? input.value : "", // value
+            t: new Date().toISOString(), // timestamp
           };
         });
-        safeSet(STORAGE_LIST_ITEMS_KEY, JSON.stringify(items));
-        saveSettings();
+
+        console.log(`🔍 收集到 ${items.length} 个项目进行缓存，已优化数据格式`);
+
+        // 设置缓存大小限制（例如：2MB）
+        const MAX_CACHE_SIZE = 2 * 1024 * 1024; // 2MB
+        const MAX_ITEMS = 1000; // 最大项目数量限制
+
+        // 应用项目数量限制
+        let limitedItems = items;
+        if (items.length > MAX_ITEMS) {
+          limitedItems = items.slice(0, MAX_ITEMS);
+          console.warn(
+            `⚠️ 缓存项目数量超过限制 (${items.length} > ${MAX_ITEMS})，已截断`
+          );
+        }
+
+        const cacheData = {
+          version: "1.1",
+          timestamp: new Date().toISOString(),
+          items: limitedItems,
+        };
+
+        // 添加调试日志
+        console.log("💾 保存列表项到缓存:", cacheData);
+
+        try {
+          let jsonString = JSON.stringify(cacheData);
+
+          // 检查缓存大小，如果超过限制则逐步减少项目数量
+          let attempt = 0;
+          const MAX_ATTEMPTS = 5;
+
+          while (
+            jsonString.length > MAX_CACHE_SIZE &&
+            limitedItems.length > 0 &&
+            attempt < MAX_ATTEMPTS
+          ) {
+            attempt++;
+            const reductionFactor = Math.pow(0.8, attempt); // 每次减少20%的项目
+            const newLength = Math.max(
+              1,
+              Math.floor(limitedItems.length * reductionFactor)
+            );
+            limitedItems = limitedItems.slice(0, newLength);
+
+            // 更新缓存数据
+            cacheData.items = limitedItems;
+            jsonString = JSON.stringify(cacheData);
+
+            console.warn(
+              `⚠️ 缓存大小超限 (${jsonString.length} > ${MAX_CACHE_SIZE})，第${attempt}次尝试，保留${newLength}个项目`
+            );
+          }
+
+          // 最终保存
+          safeSet(STORAGE_LIST_ITEMS_KEY, jsonString);
+          console.log(
+            "✅ 缓存保存成功，数据大小:",
+            jsonString.length,
+            "字符，项目数量:",
+            limitedItems.length
+          );
+        } catch (e) {
+          console.error("❌ 缓存保存失败:", e);
+        }
+
+        // 分隔符设置已移除，无需保存设置
       }
 
-      async function restoreListItemsIfAny() {
-        const raw = await safeGet(STORAGE_LIST_ITEMS_KEY, "");
-        if (!raw) return;
+      // 创建防抖版本的persistListItems，延迟300ms执行
+      const persistListItems = debounce(_persistListItems, 300);
+
+      // 添加缓存信息展示函数
+      async function showCacheInfo() {
         try {
-          const items = JSON.parse(raw);
-          itemContainer.innerHTML = "";
-          items.forEach((it) => createItem(it.name, it.value));
-        } catch (e) {
-          console.warn("Failed to restore items", e);
+          const raw = await safeGet(STORAGE_LIST_ITEMS_KEY, "");
+          const sizeInBytes = raw ? raw.length : 0;
+          const sizeInKB = (sizeInBytes / 1024).toFixed(2);
+
+          let itemCount = 0;
+          let cacheTime = null;
+
+          if (raw) {
+            const cacheData = JSON.parse(raw);
+            if (cacheData && Array.isArray(cacheData)) {
+              itemCount = cacheData.length;
+            } else if (cacheData && Array.isArray(cacheData.items)) {
+              itemCount = cacheData.items.length;
+              cacheTime = cacheData.timestamp;
+            }
+          }
+
+          console.log(
+            `📊 缓存统计信息：项目数量=${itemCount}, 大小=${sizeInKB}KB${
+              cacheTime
+                ? `, 创建时间=${new Date(cacheTime).toLocaleString()}`
+                : ""
+            }`
+          );
+          return { itemCount, sizeInBytes, cacheTime };
+        } catch (error) {
+          console.error("❌ 获取缓存信息失败:", error);
+          return { itemCount: 0, sizeInBytes: 0, cacheTime: null };
         }
       }
 
+      // 页面加载时显示缓存信息
+      showCacheInfo();
+      initLibraryOptions();
+      // 初始更新文本域占位提示
+      updateTextareaPlaceholder();
+
+      async function restoreListItemsIfAny() {
+        console.log("🔄 尝试从缓存恢复列表项...");
+        const raw = await safeGet(STORAGE_LIST_ITEMS_KEY, "");
+        console.log("🔄 缓存原始数据:", raw ? `[${raw.length}字符]` : "无数据");
+
+        if (!raw) {
+          console.log("🔄 缓存中没有数据");
+          return false;
+        }
+
+        try {
+          let cacheData = JSON.parse(raw);
+          console.log("🔄 解析后的缓存数据类型:", typeof cacheData);
+
+          // 缓存过期检查 - 设置7天过期时间
+          const CACHE_EXPIRY_DAYS = 7;
+          const now = new Date();
+
+          // 检查缓存是否过期
+          if (cacheData && cacheData.timestamp) {
+            const cacheTime = new Date(cacheData.timestamp);
+            const diffTime = Math.abs(now - cacheTime);
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+            console.log(`🔄 缓存已存在 ${diffDays.toFixed(2)} 天`);
+
+            if (diffDays > CACHE_EXPIRY_DAYS) {
+              console.warn(
+                `⚠️ 缓存已过期 (${diffDays.toFixed(
+                  2
+                )}天 > ${CACHE_EXPIRY_DAYS}天)，将清理过期缓存`
+              );
+              // 删除过期缓存
+              await safeSet(STORAGE_LIST_ITEMS_KEY, "");
+              return false;
+            }
+          }
+
+          // 处理旧格式（直接是items数组）和新格式（包含metadata的对象）
+          let items = [];
+          if (Array.isArray(cacheData)) {
+            console.log("🔄 检测到旧格式缓存数据");
+            items = cacheData;
+          } else if (cacheData && Array.isArray(cacheData.items)) {
+            console.log("🔄 检测到新格式缓存数据，版本:", cacheData.version);
+            items = cacheData.items;
+          } else {
+            console.error("❌ 缓存数据格式无效");
+            return false;
+          }
+
+          console.log("🔄 准备恢复", items.length, "个列表项");
+
+          // 只在有有效项时清空容器
+          if (items.length > 0) {
+            itemContainer.innerHTML = "";
+            items.forEach((it, index) => {
+              console.log(`🔄 恢复第${index + 1}个项:`, it);
+              // 兼容旧格式和新格式
+              const itemName = it.n !== undefined ? it.n : it.name || "";
+              const itemValue = it.v !== undefined ? it.v : it.value || "";
+              // 创建列表项
+              createItem(itemName, itemValue);
+
+              // 获取刚创建的列表项
+              const currentItems =
+                itemContainer.querySelectorAll(".component-item");
+              const newItem = currentItems[currentItems.length - 1];
+              const select = newItem.querySelector("select");
+
+              if (select && select.options.length > 0) {
+                console.log(
+                  "Applying default 'text' selection to restored item at index",
+                  index
+                );
+
+                // 重置所有选项的selected状态
+                for (let j = 0; j < select.options.length; j++) {
+                  select.options[j].selected = false;
+                }
+
+                // 查找包含"text"的选项
+                const textOptionIndex = componentOptions.findIndex(
+                  (opt) => opt.name.toLowerCase() === "text"
+                );
+
+                // 设置选中项
+                if (textOptionIndex >= 0) {
+                  select.selectedIndex = textOptionIndex;
+                  if (select.options[textOptionIndex]) {
+                    select.options[textOptionIndex].selected = true;
+                  }
+                  console.log(
+                    "Set 'text' option for restored item at index",
+                    textOptionIndex
+                  );
+                } else {
+                  // 如果未找到包含"text"的选项，默认选中第一个
+                  select.selectedIndex = 0;
+                  console.log("Set first option as default for restored item");
+                }
+              }
+            });
+            console.log("✅ 成功从缓存恢复", items.length, "个列表项");
+            return true;
+          } else {
+            console.log("🔄 缓存中没有有效项");
+            return false;
+          }
+        } catch (e) {
+          console.error("❌ 缓存解析或恢复失败:", e);
+          // 尝试清除损坏的缓存
+          try {
+            console.log("🔄 尝试清除损坏的缓存");
+            safeSet(STORAGE_LIST_ITEMS_KEY, "");
+          } catch (clearError) {
+            console.error("❌ 清除缓存失败:", clearError);
+          }
+          return false;
+        }
+      }
+
+      // 重置列表到默认状态（一个空item）
+      function resetListToDefault() {
+        console.log("🔄 重置列表到默认状态");
+        const itemContainer = document.getElementById("itemContainer");
+        itemContainer.innerHTML = "";
+        createItem("", "");
+        persistListItems();
+        log("✅ 列表已重置为默认状态（一个空项目）");
+      }
+
+      // Theme switching functionality
+      function initTheme() {
+        const themeToggle = document.getElementById("themeToggle");
+        const html = document.documentElement;
+
+        // Load saved theme or default to light
+        async function loadTheme() {
+          const savedTheme = await safeGet(STORAGE_THEME_KEY, "light");
+          applyTheme(savedTheme);
+        }
+
+        function applyTheme(theme) {
+          if (theme === "dark") {
+            html.classList.add("dark");
+            themeToggle.classList.remove("light");
+            themeToggle.classList.add("dark");
+          } else {
+            html.classList.remove("dark");
+            themeToggle.classList.remove("dark");
+            themeToggle.classList.add("light");
+          }
+        }
+
+        // Theme toggle click handler
+        themeToggle.addEventListener("click", async () => {
+          const currentTheme = html.classList.contains("dark")
+            ? "dark"
+            : "light";
+          const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+          applyTheme(newTheme);
+          await safeSet(STORAGE_THEME_KEY, newTheme);
+
+          log(
+            `🌙 主题已切换到: ${newTheme === "dark" ? "暗色模式" : "亮色模式"}`
+          );
+        });
+
+        // Initialize theme on load
+        loadTheme();
+      }
+
       log("UI ready.");
-      // 初始化：加载设置并根据偏好决定是否自动加载
-      loadSettings();
-      tryAutoLoad();
+      // 初始化：固定分隔符提示并根据偏好决定是否自动加载
+      updateTextareaPlaceholder();
+
+      // 初始化主题切换功能
+      initTheme();
+
+      // 页面初始化时立即尝试恢复缓存（即使组件尚未加载）
+      console.log("📱 初始化页面，尝试恢复缓存...");
+
+      // 执行初始化函数并在完成后尝试自动加载
+      (async function () {
+        // 尝试从缓存恢复列表项
+        const itemsRestored = await restoreListItemsIfAny();
+        console.log("📋 缓存恢复结果:", itemsRestored);
+
+        // 如果没有恢复到任何项，则创建一个默认的text组件项
+        if (!itemsRestored) {
+          console.log("🔧 没有恢复到缓存项，创建默认text组件项");
+          createItem();
+        }
+
+        // 执行自动加载
+        tryAutoLoad();
+      })();
     </script>
   </body>
 </html>
